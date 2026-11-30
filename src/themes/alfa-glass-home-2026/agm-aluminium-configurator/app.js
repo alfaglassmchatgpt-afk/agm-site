@@ -333,3 +333,15 @@ if(new URLSearchParams(location.search).get("preview")==="mf-handles"){selectPro
 if(new URLSearchParams(location.search).get("preview")==="mf20-handles"){selectProfile("MF21");document.querySelector('[data-view="profile"]').click();}
 
 installLayout({project,state:s,activate,update,fit,saveProject,T,camera,surface,getProduct:()=>productGroup,selectInScene:id=>{const position=camera.position.clone(),target=orbit.target.clone();activate(id);camera.position.copy(position);orbit.target.copy(target);orbit.update();}});
+
+// Public reset is scoped to facade positions; other quote products are preserved.
+if(!window.alfaDesktop){
+ const start=document.createElement('button');start.id='start-over';start.type='button';start.textContent='Начать сначала';
+ document.querySelector('#add-facade').before(start);
+ start.onclick=()=>{
+  if(!confirm('Начать сначала? Все фасады, их названия, номера, связи и настройки будут сброшены. Фасады будут удалены из «Моего расчёта». Другие изделия останутся.'))return;
+  for(const item of quote.store.all())if(item.type==='facade')quote.store.remove(item.type,item.id);
+  for(const key of ['agm-facade-editor-v1','rf-layout-numbers','rf-layout-links'])localStorage.removeItem(key);
+  const url=new URL(location.href);url.searchParams.delete('quote-edit');url.searchParams.delete('preview');url.hash='';location.replace(url.href);
+ };
+}
