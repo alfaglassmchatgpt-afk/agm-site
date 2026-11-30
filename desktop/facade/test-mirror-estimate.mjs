@@ -16,4 +16,3 @@ const data={items:[item]};check(data);assert.throws(()=>check({items:[{...item,c
 for(const kind of ['client','production']){const html=render(data,kind);assert.equal((html.match(/data-mirror-hanger=/g)||[]).length,2);assert(html.includes('1/3 высоты'));}
 assert.equal(components(config).find(r=>r.name==='Костыль').quantity,2);
 console.log('PASS mirror consumables, default processing, two machining operations, optional kit and manual price, report symbols and profile restrictions');
-
