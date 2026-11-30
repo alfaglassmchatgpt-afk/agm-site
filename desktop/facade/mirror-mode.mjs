@@ -1,7 +1,7 @@
 // Desktop-only rules. No manufacturing dimensions or hardware prices are inferred.
 export const mirrorMode='framed-mirror';
 export const mirrorProfiles=['01','02'];
-export const wallKit=[{name:'Дюбель',quantity:2,unit:'шт.'},{name:'Костыль',quantity:2,unit:'шт.'},{name:'Саморез',quantity:2,unit:'шт.'}];
+export const wallKit=[{name:'Дюбель',quantity:2,unit:'шт.'},{name:'Шуруп-костыль Г-образный',quantity:2,unit:'шт.'}];
 export const isMirrorConfig=c=>c?.productKind===mirrorMode;
 export function mirrorMaterials(catalog){return catalog.filter(m=>m.mirror===true&&m.id!=='zerkalo-gezella__standard');}
 export function mirrorDefaults(base,catalog){
@@ -25,7 +25,7 @@ export function hangerMeshes(T,model,c,p){
  if(!isMirrorConfig(c)||c.view==='profile')return;
  for(const sign of [-1,1]){const dot=new T.Mesh(new T.CircleGeometry(Math.min(5,p.b/3),24),new T.MeshBasicMaterial({color:'#101820',side:T.FrontSide}));dot.rotation.y=Math.PI;dot.position.set(sign*(c.w/2-p.b/2),c.h/6,-p.d-.25);dot.name='Условное отверстие под навес';model.add(dot);}
 }
-export function wallKitRow(c,unitPrice=200){
+export function wallKitRow(c,unitPrice=250){
  if(!isMirrorConfig(c)||!c.wallMountKit)return null;
  const price=Number.isFinite(unitPrice)&&unitPrice>=0?unitPrice:null;
  return {name:'Комплект крепления на стену',quantity:1,unit:'компл.',price,note:wallKit.map(x=>x.name+' — '+x.quantity+' '+x.unit).join('; ')};
