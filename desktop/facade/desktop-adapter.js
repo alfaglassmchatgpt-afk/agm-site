@@ -1,10 +1,12 @@
+import {installMirrorUI} from './mirror-ui.js';
+import {switchWorkspace} from './workspace-mode.mjs';
 import {drillingTypes} from './drilling.mjs';
 import {hingeOptions} from './data.js';
 import {installPricing} from './pricing-ui.js';
-export async function installDesktop({project,state,activate,update,validate,facadeEntry,controls}){
+export async function installDesktop({project,state,activate,update,validate,facadeEntry,controls,catalogue}){
  const retired=['tonirovannoe-steklo-blue__standard','flutelite-s__standard','krepi__bronze','flutes-moru-bronze__standard','flutes-moru-grey__standard','raywall__standard','zerkalo-gezella__standard','moru-dark-grey__standard','moru-dark-grey-mat__standard','steklo-lacobel__standard','steklo-matelak__standard','tonirovannoe-v-masse-steklo-moru__standard'];
  for(const id of retired)document.querySelectorAll('[data-glass="'+id+'"]').forEach(button=>button.remove());
- const extras={sealColor:'Уточнить',sealExtra:0,extraWork:''};Object.assign(project.defaults,extras);for(const item of project.items)item.config={...extras,...item.config};Object.assign(state,project.current().config);
+ const extras={sealColor:state.productKind==='framed-mirror'?'Прозрачный':'Уточнить',sealExtra:0,extraWork:''};Object.assign(project.defaults,extras);for(const item of project.items)item.config={...extras,...item.config};Object.assign(state,project.current().config);
  document.addEventListener('click',e=>{const a=e.target.closest('a');if(a){e.preventDefault();if(/modus|pdf/i.test(a.href))window.alfaDesktop.catalog();}});
  const api=window.alfaDesktop,$=s=>document.querySelector(s),status=t=>$('#desktop-status').textContent=t;
  const metadata=document.createElement('div');metadata.className='desktop-client-meta';metadata.innerHTML='<label>Заказ / клиент<input id="desktop-customer" maxlength="180"></label><label>Комментарий к проекту<input id="desktop-comment" maxlength="1000"></label>';
@@ -25,18 +27,19 @@ export async function installDesktop({project,state,activate,update,validate,fac
  $('#facade-select').addEventListener('change',sync);for(const id of ['add-new','add-copy','add-mirror','remove-facade','undo-remove'])$('#'+id).addEventListener('click',sync);sync();
  const oldPricing=JSON.parse(localStorage.getItem('rf-pricing')||'null'),oldChoices=oldPricing?.choices||{};for(const item of project.items){if(item.config.gripAt==null&&Number.isInteger(oldChoices[item.id]?.gripAt))item.config.gripAt=oldChoices[item.id].gripAt;if(oldChoices[item.id])delete oldChoices[item.id].gripAt;}if(oldPricing)localStorage.setItem('rf-pricing',JSON.stringify(oldPricing));Object.assign(state,project.current().config);controls();update();
  const pricing=await installPricing(project,type=>{if(type==='auto')return;if(type==='none'){state.hinge='none';state.hinges=[];}else{if(!state.hinges.length)state.hinges=[100,state.h-100];const desired=type==='mf20'?'mf20':type==='cup35'?'cup':type==='blum'?'blum':'custom';state.hinge=hingeOptions(state).includes(desired)?desired:'custom';state.customHinge=drillingTypes.find(x=>x.id===type)?.name||'';}controls();update();});$('#desktop-pricing').onclick=()=>pricing.show?.();
+ installMirrorUI({project,state,update,catalogue});
  const reset=document.createElement('button');reset.id='desktop-reset-facade';reset.type='button';reset.textContent='Начать сначала';reset.title='Сбросить настройки и имя выбранного фасада';$('#add-facade').before(reset);
  const startOver=()=>{if(!confirm('Начать сначала? Все фасады, имена, связи и настройки текущего расчёта будут сброшены. Курс и дата покупки в текущей сессии сохранятся. Сохранённые файлы проектов и прайсы останутся.'))return;for(const key of Object.keys(localStorage))if(key.startsWith('agm-quote-v1:')||['agm-facade-editor-v1','alfa-desktop-meta','rf-pricing','rf-layout-numbers','rf-layout-links'].includes(key))localStorage.removeItem(key);location.reload();};
  reset.title='Вернуть весь конфигуратор в стартовое состояние';reset.onclick=startOver;
 
- const payload=()=>({format:'alfaglass-facade-project',schemaVersion:1,appVersion:'0.1.36',catalogRevision:'MODUS-63-72',pricing:pricing.snapshot(),meta,items:structuredClone(project.items),activeId:project.activeId,nextId:project.nextId});
+ const payload=()=>({format:'alfaglass-facade-project',schemaVersion:1,appVersion:'0.1.37',catalogRevision:'MODUS-63-72',pricing:pricing.snapshot(),meta,items:structuredClone(project.items),activeId:project.activeId,nextId:project.nextId});
  async function run(fn){try{status('');await fn();}catch(e){status(e.message);}}
  $('#desktop-save').onclick=()=>run(async()=>{project.update(state);const r=await api.save(payload());status(r?'Проект сохранён: '+r:'Сохранение отменено.');});
  $('#export').onclick=$('#desktop-save').onclick;
- $('#desktop-open').onclick=()=>run(async()=>{if(!confirm('Открыть другой проект? Сохраните текущий в файл перед заменой.'))return;const data=await api.open();if(!data)return;for(const i of data.items){if(!i.config||!i.id)throw Error('Повреждённый проект');}localStorage.removeItem('agm-facade-editor-v1');for(const key of Object.keys(localStorage))if(key.startsWith('agm-quote-v1:'))localStorage.removeItem(key);localStorage.setItem('agm-facade-editor-v1',JSON.stringify({...data,signature:null}));localStorage.setItem('alfa-desktop-meta',JSON.stringify(data.meta||{}));if(data.pricing?.enabled)localStorage.setItem('rf-pricing',JSON.stringify(data.pricing));else localStorage.removeItem('rf-pricing');location.reload();});
+ $('#desktop-open').onclick=()=>run(async()=>{if(!confirm('Открыть другой проект? Сохраните текущий в файл перед заменой.'))return;const data=await api.open();if(!data)return;for(const i of data.items){if(!i.config||!i.id)throw Error('Повреждённый проект');}switchWorkspace(localStorage,data.items[0]?.config.productKind==='framed-mirror'?'framed-mirror':'facades');localStorage.removeItem('agm-facade-editor-v1');for(const key of Object.keys(localStorage))if(key.startsWith('agm-quote-v1:'))localStorage.removeItem(key);localStorage.setItem('agm-facade-editor-v1',JSON.stringify({...data,signature:null}));localStorage.setItem('alfa-desktop-meta',JSON.stringify(data.meta||{}));if(data.pricing?.enabled)localStorage.setItem('rf-pricing',JSON.stringify(data.pricing));else localStorage.removeItem('rf-pricing');location.reload();});
  $('#desktop-new').onclick=startOver;
  async function report(kind){project.update(state);const errors=project.items.flatMap(i=>validate(i.config).errors.map(e=>i.name+': '+e));if(errors.length)throw Error(errors.join('\n'));await api.report(payload(),kind);status('Документ открыт. Доступны печать и сохранение PDF.');}
  $('#desktop-client').onclick=()=>run(()=>report('client'));$('#desktop-production').onclick=()=>run(()=>report('production'));$('#send-project').onclick=$('#desktop-client').onclick;
  $('#desktop-update').onclick=()=>api.updates();
- status('Офлайн-версия 0.1.36 · проекты сохраняются на вашем компьютере · расчёт по локальным прайсам');
+ status('Офлайн-версия 0.1.37 · проекты сохраняются на вашем компьютере · расчёт по локальным прайсам');
 }
