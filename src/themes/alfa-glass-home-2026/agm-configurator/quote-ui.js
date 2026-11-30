@@ -50,7 +50,10 @@
  document.body.append(dialog);dialog.querySelector('[data-close]').onclick=()=>dialog.close();dialog.addEventListener('close',()=>checkout.focus());
  const form=dialog.querySelector('form'),send=form.querySelector('[type=submit]'),feedback=form.querySelector('[data-status]');
  if(local){send.textContent='Отправить заявку (тест)';feedback.textContent='Локальная проверка: письмо не отправляется.';}
- let store,materials,operations,loadError,credentials,pending,fingerprint,sentFingerprint,busy=false;
+ let store,materials,operations,loadError,credentials,pending,fingerprint,sentFingerprint,busy=false,submitted=false;
+ function sentButton(){submitted=true;send.textContent="Ваша заявка отправлена";send.disabled=true;feedback.textContent="";}
+ function readyButton(){submitted=false;send.textContent=local?"Отправить заявку (тест)":"Отправить заявку";if(!busy)send.disabled=false;}
+ document.addEventListener("agm:quote-change",readyButton);
  function report(e){status.textContent=e.message||String(e);}
  function render(){
   if(!store)return;
@@ -137,7 +140,7 @@
   const section=event.target.closest('details');
   if(section)section.open=true;
  },true);
- form.addEventListener('input',event=>event.target.setCustomValidity?.(''));
+ form.addEventListener('input',event=>{event.target.setCustomValidity?.('');readyButton();});
  form.addEventListener('submit',async e=>{
   e.preventDefault();if(busy||!form.reportValidity())return;
   let timer;busy=true;send.disabled=true;
@@ -148,7 +151,7 @@
    items.forEach(item=>{item.summary=readableSummary(item.summary);});
    if(items.some(i=>i.shelf)){const report=await import(new URL('shelf-report.js',asset));await report.prepare(items);}
    const data={...contact,product:'mixed',dimensions:'Позиций: '+items.length,items,...(items.some(i=>i.type==='facade')?{managerItems:store.all().map(({type,title,summary,data})=>({type,title,summary,...(type==='facade'?{config:data.config}:{})}))}:{})},current=JSON.stringify(data);
-   if(current===sentFingerprint){feedback.textContent='Эта заявка уже передана.';return;}
+   if(current===sentFingerprint){sentButton();return;}
    if(fingerprint&&fingerprint!==current)credentials=null;fingerprint=current;
    dialog.querySelector('pre').textContent=text(items);
    if(local){const count=items.length,mod=count%100;const noun=mod>=11&&mod<=14?'позиций':count%10===1?'позиция':count%10>=2&&count%10<=4?'позиции':'позиций';feedback.textContent='Заявка подготовлена: '+count+' '+noun+'. Это локальный макет — письмо не отправляется.';
@@ -166,9 +169,9 @@
    const {id,time,token}=credentials;
    const r=await fetch(endpoint,{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({...data,id,time,token}),signal:controller.signal}),result=await r.json();
    if(!r.ok||!result.ok){if(r.status===403)credentials=null;throw Error(result.message||'Не удалось передать заявку.');}
-   sentFingerprint=current;feedback.textContent='Ваша заявка отправлена. Наш менеджер свяжется с Вами. Спасибо.';
+   sentFingerprint=current;sentButton();
   }catch(error){feedback.textContent=(error.name==='AbortError'?'Ответ задерживается. При повторе неизменённой заявки используется тот же номер.':error.message)+' Данные не удалены.';}
-  finally{clearTimeout(timer);busy=false;send.disabled=false;}
+  finally{clearTimeout(timer);busy=false;send.disabled=submitted;}
  });
  document.addEventListener('click',e=>{
   const trigger=e.target.closest('[data-open-quote],[data-open-cart],[data-open-mirror-order],[data-al-request],#prepare,#mp-export,#mp-reopen');
