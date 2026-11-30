@@ -1,13 +1,16 @@
+import {isMirrorConfig as publicMirror,mirrorDefaults as publicMirrorDefaults,mirrorMaterials as publicMirrorMaterials,mirrorErrors as publicMirrorErrors,hangerMeshes as sharedHangers,hangerSvg as sharedHangerSvg} from './mirror-rules.js';
+import {installMirrorUI,refreshMirrorUI} from './mirror-public.js';
+const publicMirrorMode=!window.alfaDesktop&&(location.pathname==='/konfigurator-zerkal/'||new URLSearchParams(location.search).get('mode')==='framed-mirror');
 import {gripBounds,gripPosition} from './grip-position.js';
-import {retiredFillings,installPublicHardware} from './public-options.js?v=20261126-public';
-import {placements,bounds,badge,installLayout,facadeNumber,drawLinks} from './layout-ui.js?v=20261125-controls';
-import {connectFacadeQuote,facadeEntry} from './quote.js?v=20261126-public';
+import {retiredFillings,installPublicHardware} from './public-options.js?v=20261130-mirrors';
+import {placements,bounds,badge,installLayout,facadeNumber,drawLinks} from './layout-ui.js?v=20261125-controls-final';
+import {connectFacadeQuote,facadeEntry} from './quote.js?v=20261130-mirrors';
 import * as T from 'three';
 import {OrbitControls} from './vendor/OrbitControls.js';
 import {Reflector} from './vendor/Reflector.js';
-import {profiles,colors,glasses,validate,source,profileSeries,profileLabel,assemblyLabel,glassCut,defaultHinge,hingeOptions} from './data.js?v=mf-series-20261021';
+import {profiles,colors,glasses,validate as baseValidate,source,profileSeries,profileLabel,assemblyLabel,glassCut,defaultHinge,hingeOptions} from './data.js?v=20261127-grip';
 import {sections,svgSection,sectionNotes} from './sections.js?v=mf-frame45-20261021';
-import {railGeometry,sampleGeometry,handleRailGeometries} from './profile-mesh.js?v=mf-frame45-20261021';
+import {railGeometry,sampleGeometry,handleRailGeometries} from './profile-mesh.js?v=20261127-grip';
 import {profileMetal} from './metal.js';
 import {FacadeProject} from './project.js?v=layout-20261124';
 import {transparentSlugs,transparentItems,matteSlugs,matteItems,stopsolSlugs,stopsolItems,reedSlugs,reedItems,patternedSlugs,patternedItems,lacobelSlugs,lacobelItems,matelacSlugs,matelacItems,mirrorSlugs,mirrorItems} from './glass-groups.js?v=photobox-camera-20261020';
@@ -15,12 +18,14 @@ import {ProjectConfirmation} from './confirmation.js';
 import {studioEnvironment,studioBackdrop,refractionSurround,fitPhotoboxToCamera,moruOptics,estriadoOptics,glassMaterial,glassEdgeMaterial,stopsolGlassOptics,sampleCabinet,satinContactMap} from './glass-render.js?v=photobox-camera-20261020';
 const catalogue=await fetch('./glass-catalog.json?v=photobox-camera-20261020').then(r=>{if(!r.ok)throw new Error('Не удалось загрузить каталог стекла');return r.json();});
 for(const item of catalogue.items){if(item.id==='flutes-moru-ultra-mat__standard')item.title='MORU Crystal Satinato — матовое осветлённое';}
+function validate(c){const v=baseValidate(c);return {...v,errors:[...v.errors,...publicMirrorErrors(c,catalogue.items)]};}
 const glassItems=Object.fromEntries(catalogue.items.map(m=>[m.id,m]));
 Object.keys(glasses).forEach(k=>delete glasses[k]);
 glassItems.none={id:'none',title:'Без наполнения',color:'none',mirror:false};
 glasses.none=['Без наполнения','none'];
 for(const item of catalogue.items)glasses[item.id]=[item.title,item.color];
 const $=s=>document.querySelector(s), s={profile:profiles[0].id,w:350,h:600,color:profiles[0].colors[0],glass:'none',glassOpaque:false,backdrop:false,hinge:'none',customHinge:'',side:'left',origin:'top',hinges:[],handle:false,mask:false,reed:'vertical',view:'3d'};
+if(publicMirrorMode)Object.assign(s,publicMirrorDefaults(s,catalogue.items));
 const renderPublicHardware=installPublicHardware({state:s,allowed:()=>hingeOptions(s),change:()=>{controls();update();}});
 const defaults=structuredClone(s), project=new FacadeProject(defaults), confirmation=new ProjectConfirmation();
 const managerForm=document.querySelector('#manager-report-form');
@@ -152,12 +157,13 @@ function buildFacade(s){
  }
  if(s.mask&&['07','17'].includes(p.id)){const mask=new T.MeshStandardMaterial({color:'#373d3c'});const z=q.glassY-d+.1;box(b-p.delta/2,cut.height,.2,-w/2+(b+p.delta/2)/2,0,z,mask);box(b-p.delta/2,cut.height,.2,w/2-(b+p.delta/2)/2,0,z,mask);box(cut.width,b-p.delta/2,.2,0,h/2-(b+p.delta/2)/2,z,mask);box(cut.width,b-p.delta/2,.2,0,-h/2+(b+p.delta/2)/2,z,mask);}
  }
+ sharedHangers(T,model,s,p);
  const hm=new T.MeshStandardMaterial({color:'#909b9f',metalness:.7,roughness:.25});s.hinges.forEach((v,i)=>{if(p.series==='MF-20'){const x=(s.side==='left'?-1:1)*(w/2-30),y=(i===0?1:-1)*(h/2-12);box(42,18,9,x,y,-d-3,hm);return;}const x=(s.side==='left'?-1:1)*(w/2-b/2);box(defaultHinge(p)==='cup'?34:14,48,9,x,h/2-v,-d-3,hm);box(42,16,6,x+(s.side==='left'?-20:20),h/2-v,-d-8,hm);});
  return model;
 }
 new ResizeObserver(()=>{const r=$('#view').getBoundingClientRect();renderer.setSize(r.width,r.height);camera.aspect=r.width/r.height;camera.updateProjectionMatrix();fit();}).observe($('#view'));
 renderer.setAnimationLoop(()=>{orbit.update();const room=model.getObjectByName('photobox-surround');if(room)fitPhotoboxToCamera(room,camera);else if(camera.near!==5||camera.far!==50000){camera.near=5;camera.far=50000;camera.updateProjectionMatrix();}renderer.render(scene,camera);});
-function selectProfile(id){s.profile=id;s.gripAt=null;s.handle=false;s.mask=false;const p=profiles.find(p=>p.id===id);if(s.hinges.length){s.hinge=defaultHinge(p);if(p.series==='MF-20')s.hinges=[100,s.h-100];}if(!p.colors.includes(s.color))s.color=p.colors[0];controls();update();fit();}
+function selectProfile(id){if(publicMirrorMode&&!["01","02"].includes(id))return;s.profile=id;s.gripAt=null;s.handle=false;s.mask=false;const p=profiles.find(p=>p.id===id);if(s.hinges.length){s.hinge=defaultHinge(p);if(p.series==='MF-20')s.hinges=[100,s.h-100];}if(!p.colors.includes(s.color))s.color=p.colors[0];controls();update();fit();}
 const gripControl=document.createElement('div');gripControl.id='grip-position-control';gripControl.hidden=true;
 gripControl.innerHTML='<label>Центр ручки от низа фасада, мм<input id="grip-position" type="number" step="1"></label><button id="grip-center" type="button">По центру</button><p class="hint">В режиме «Схема» перетащите оранжевую ручку по высоте. Размер задаётся до центра хвата.</p>';
 $('#mf-handles-wrap').after(gripControl);
@@ -168,9 +174,9 @@ function controls(){gripFields();glassChoices();const p=profiles.find(p=>p.id===
  $('#profile-series').innerHTML=profileSeries.map(series=>`<button type="button" data-series="${series}" aria-pressed="${p.series===series}" class="${p.series===series?'active':''}">${series}</button>`).join('');
  $('#profile-series').querySelectorAll('button').forEach(b=>b.onclick=()=>{if(b.dataset.series!==p.series)selectProfile(profiles.find(v=>v.series===b.dataset.series).id);});
  const mf=p.series!=='MZ',baseId=p.baseId||p.id;
- $('#profiles').innerHTML=profiles.filter(v=>v.series===p.series&&(!mf||!v.baseId)).map(v=>`<button data-profile="${v.id}" class="${(mf?(p.baseId||p.id)===v.id:s.profile===v.id)?'active':''}">${profileLabel(v)}<small>${v.baseId?'Профиль-ручка':'Основной профиль'} · ${v.b} мм</small></button>`).join('');$('#profiles').querySelectorAll('button').forEach(b=>b.onclick=()=>{if(!mf)selectProfile(b.dataset.profile);});
+ $('#profiles').innerHTML=profiles.filter(v=>(!publicMirrorMode||["01","02"].includes(v.id))&&v.series===p.series&&(!mf||!v.baseId)).map(v=>`<button data-profile="${v.id}" class="${(mf?(p.baseId||p.id)===v.id:s.profile===v.id)?'active':''}">${profileLabel(v)}<small>${v.baseId?'Профиль-ручка':'Основной профиль'} · ${v.b} мм</small></button>`).join('');$('#profiles').querySelectorAll('button').forEach(b=>b.onclick=()=>{if(!mf)selectProfile(b.dataset.profile);});
  $('#mf-handles-wrap').hidden=!mf;
- $('#mf-handles').innerHTML=mf?`<button data-integrated-handle="${baseId}" class="${!p.baseId?'active':''}" aria-pressed="${!p.baseId}">Без ручки</button>`+profiles.filter(v=>v.series===p.series&&v.baseId).map(v=>`<button data-integrated-handle="${v.id}" class="${p.id===v.id?'active':''}" aria-pressed="${p.id===v.id}">${profileLabel(v)}<small>${v.gripLength?'Хват 250 мм':'Во всю высоту'}</small></button>`).join(''):'';
+ $('#mf-handles').innerHTML=mf?`<button data-integrated-handle="${baseId}" class="${!p.baseId?'active':''}" aria-pressed="${!p.baseId}">Без ручки</button>`+profiles.filter(v=>(!publicMirrorMode||["01","02"].includes(v.id))&&v.series===p.series&&v.baseId).map(v=>`<button data-integrated-handle="${v.id}" class="${p.id===v.id?'active':''}" aria-pressed="${p.id===v.id}">${profileLabel(v)}<small>${v.gripLength?'Хват 250 мм':'Во всю высоту'}</small></button>`).join(''):'';
  $('#mf-handles').querySelectorAll('button').forEach(b=>b.onclick=()=>selectProfile(b.dataset.integratedHandle));
  $('#series-note').textContent=p.series==='MZ'?'':`${assemblyLabel(p)}. ${p.note}${p.gripLength?' Хват 250 мм; положение регулируется по высоте.':p.baseId?' Ручка по всей высоте.':''}`;
  const cs=s.handle?['00','21','25']:p.colors;$('#colors').innerHTML=cs.map(k=>`<button title="${colors[k][0]}" aria-label="${colors[k][0]}" data-color="${k}" class="${s.color===k?'active':''}" style="background:${colors[k][1]}"></button>`).join('');$('#colors').querySelectorAll('button').forEach(b=>b.onclick=()=>{s.color=b.dataset.color;controls();update();if(s.view==='profile')fit();});
@@ -196,9 +202,9 @@ function drawing(){const scale=Math.min(480/s.h,470/s.w),w=s.w*scale,h=s.h*scale
  const stripes=ribbed?`<defs><pattern id="drawing-ribs" patternUnits="userSpaceOnUse" width="${step}" height="${step}"><path d="${horizontal?'M0 .5H'+step:'M.5 0V'+step}" stroke="#426473" stroke-opacity=".38" stroke-width=".7"/></pattern></defs><rect data-rib-direction="${horizontal?'horizontal':'vertical'}" x="${x+inset}" y="${y+inset}" width="${Math.max(0,w-2*inset)}" height="${Math.max(0,h-2*inset)}" fill="url(#drawing-ribs)" pointer-events="none"><title>Направление рифления; частота полос на схеме условная</title></rect>`:'';
  const gx=previewSide()==='left'?x+w:x,gy=y+(s.h-gripPosition(p,s))*scale;
  const grip=p.gripLength?`<g><rect data-grip="true" x="${gx-7}" y="${gy-p.gripLength*scale/2}" width="14" height="${p.gripLength*scale}" rx="4" fill="#d97619" stroke="white" stroke-width="2" style="cursor:ns-resize;touch-action:none"/><text x="${gx+(previewSide()==='left'?-18:18)}" y="${gy+4}" text-anchor="${previewSide()==='left'?'end':'start'}" class="dimtext">Ручка · ${gripPosition(p,s)} мм от низа</text></g>`:'';
- $('#drawing').innerHTML=`${mfFrame||`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${glasses[s.glass][1]}" stroke="${colors[s.color][1]}" stroke-width="${Math.max(3,p.b*scale)}"/>`}${stripes}<path d="M${x} ${y-18}H${x+w} M${x-22} ${y}V${y+h}" class="dimension"/><text x="380" y="${y-26}" text-anchor="middle" class="dimtext">${s.w} мм</text><text x="${x-30}" y="310" transform="rotate(-90 ${x-30} 310)" text-anchor="middle" class="dimtext">${s.h} мм</text>${p.series==='MF-20'?s.hinges.map((v,i)=>`<circle cx="${hx}" cy="${i?y+h-6:y+6}" r="7" fill="#087ca7"/>`).join(''):s.hinges.map((v,i)=>`<g><circle class="hinge-dot" data-i="${i}" cx="${hx}" cy="${y+v*scale}" r="10" fill="#087ca7" stroke="white" stroke-width="3"/><text x="${previewSide()==='left'?hx+18:hx-18}" y="${y+v*scale+4}" text-anchor="${previewSide()==='left'?'start':'end'}" class="dimtext">${i+1} · ${s.origin==='top'?v:s.h-v} мм</text></g>`).join('')}${grip}`;}
+ $('#drawing').innerHTML=`${mfFrame||`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${glasses[s.glass][1]}" stroke="${colors[s.color][1]}" stroke-width="${Math.max(3,p.b*scale)}"/>`}${stripes}${sharedHangerSvg(s,x,y,w,h)}<path d="M${x} ${y-18}H${x+w} M${x-22} ${y}V${y+h}" class="dimension"/><text x="380" y="${y-26}" text-anchor="middle" class="dimtext">${s.w} мм</text><text x="${x-30}" y="310" transform="rotate(-90 ${x-30} 310)" text-anchor="middle" class="dimtext">${s.h} мм</text>${p.series==='MF-20'?s.hinges.map((v,i)=>`<circle cx="${hx}" cy="${i?y+h-6:y+6}" r="7" fill="#087ca7"/>`).join(''):s.hinges.map((v,i)=>`<g><circle class="hinge-dot" data-i="${i}" cx="${hx}" cy="${y+v*scale}" r="10" fill="#087ca7" stroke="white" stroke-width="3"/><text x="${previewSide()==='left'?hx+18:hx-18}" y="${y+v*scale+4}" text-anchor="${previewSide()==='left'?'start':'end'}" class="dimtext">${i+1} · ${s.origin==='top'?v:s.h-v} мм</text></g>`).join('')}${grip}`;}
 let drag=null;$('#drawing').onpointerdown=e=>{if(e.target.dataset.grip&&profiles.find(p=>p.id===s.profile).gripLength){drag='grip';$('#drawing').setPointerCapture(e.pointerId);}else if(e.target.dataset.i!==undefined){drag=+e.target.dataset.i;$('#drawing').setPointerCapture(e.pointerId);}};$('#drawing').onpointermove=e=>{if(drag===null)return;const pt=new DOMPoint(e.clientX,e.clientY).matrixTransform($('#drawing').getScreenCTM().inverse());if(drag==='grip'){s.gripAt=gripPosition(profiles.find(p=>p.id===s.profile),{...s,gripAt:s.h-(pt.y-geometry.y)/geometry.scale});update();return;}s.hinges[drag]=Math.max(1,Math.min(s.h-1,Math.round((pt.y-geometry.y)/geometry.scale)));hingeFields();update();};$('#drawing').onpointerup=$('#drawing').onpointercancel=()=>drag=null;
-function update(){const gp=profiles.find(p=>p.id===s.profile);if(gp.gripLength&&s.gripAt!=null)s.gripAt=gripPosition(gp,s);gripFields();if(profiles.find(p=>p.id===s.profile).series==='MF-20'&&s.hinges.length)s.hinges=[1,s.h-1];project.update(s);const p=profiles.find(p=>p.id===s.profile),v=validate(s);$('#export').disabled=project.items.some(item=>validate(item.config).errors.length>0);$('#messages').innerHTML=[...v.errors.map(t=>`<div class="message error">${t}</div>`),...v.warnings.map(t=>`<div class="message">${t}</div>`)].join('');$('#model-title').textContent='MODUS '+(s.view==='profile'&&s.handle?'MZ 13-01':assemblyLabel(p));$('#model-size').textContent=s.view==='profile'?(p.series!=='MZ'?(p.gripLength?'Хват 250 мм · профиль по 100 мм сверху и снизу':'Образец профиля 450 мм'):`Сечение ${sections[s.handle?'13-01':p.id].b} × ${sections[s.handle?'13-01':p.id].d} мм · отрезок 90 мм`):`${s.w} × ${s.h} мм`;$('#fact-profile').textContent=`${p.b} × ${p.d} мм`;$('#fact-glass').textContent=s.glass==='none'?'Без наполнения':`${glassCut(s).width} × ${glassCut(s).height} × 4`;$('#fact-limit').textContent=`${p.h} × ${p.w} мм`;$('#summary-title').textContent=`${assemblyLabel(p)} / ${s.w} × ${s.h} мм`;$('#summary-line').textContent=`${colors[s.color][0]} · ${glasses[s.glass][0]} · ${s.hinges.length?s.hinges.length+' присадки':'Без петель и присадок'}`;renderProject();for(const item of project.items){if(item.id===project.activeId)continue;const errors=validate(item.config).errors;if(errors.length){const note=document.createElement('div');note.className='message error';note.textContent=item.name+': '+errors.join(' ');$('#messages').append(note);}}if(Number.isInteger(s.w)&&Number.isInteger(s.h)&&s.w>=200&&s.h>=200&&s.w<=6000&&s.h<=6000){build();drawing();}saveProject();}
+function update(){const gp=profiles.find(p=>p.id===s.profile);if(gp.gripLength&&s.gripAt!=null)s.gripAt=gripPosition(gp,s);gripFields();if(profiles.find(p=>p.id===s.profile).series==='MF-20'&&s.hinges.length)s.hinges=[1,s.h-1];project.update(s);const p=profiles.find(p=>p.id===s.profile),v=validate(s);$('#export').disabled=project.items.some(item=>validate(item.config).errors.length>0);$('#messages').innerHTML=[...v.errors.map(t=>`<div class="message error">${t}</div>`),...v.warnings.map(t=>`<div class="message">${t}</div>`)].join('');$('#model-title').textContent='MODUS '+(s.view==='profile'&&s.handle?'MZ 13-01':assemblyLabel(p));$('#model-size').textContent=s.view==='profile'?(p.series!=='MZ'?(p.gripLength?'Хват 250 мм · профиль по 100 мм сверху и снизу':'Образец профиля 450 мм'):`Сечение ${sections[s.handle?'13-01':p.id].b} × ${sections[s.handle?'13-01':p.id].d} мм · отрезок 90 мм`):`${s.w} × ${s.h} мм`;$('#fact-profile').textContent=`${p.b} × ${p.d} мм`;$('#fact-glass').textContent=s.glass==='none'?'Без наполнения':`${glassCut(s).width} × ${glassCut(s).height} × 4`;$('#fact-limit').textContent=`${p.h} × ${p.w} мм`;$('#summary-title').textContent=`${assemblyLabel(p)} / ${s.w} × ${s.h} мм`;$('#summary-line').textContent=`${colors[s.color][0]} · ${glasses[s.glass][0]} · ${s.hinges.length?s.hinges.length+' присадки':'Без петель и присадок'}`;renderProject();for(const item of project.items){if(item.id===project.activeId)continue;const errors=validate(item.config).errors;if(errors.length){const note=document.createElement('div');note.className='message error';note.textContent=item.name+': '+errors.join(' ');$('#messages').append(note);}}if(Number.isInteger(s.w)&&Number.isInteger(s.h)&&s.w>=200&&s.h>=200&&s.w<=6000&&s.h<=6000){build();drawing();}if(publicMirrorMode)refreshMirrorUI(s,project);saveProject();}
 function glassChoices(){
  $('#glass-selected').textContent='';
  $('#glass-categories').querySelectorAll('[data-glass]').forEach(b=>{const active=b.dataset.glass===s.glass;b.classList.toggle('active',active);b.setAttribute('aria-pressed',String(active));});
@@ -209,7 +215,7 @@ function glassChoices(){
 }
 const materialCategories=[['transparent',transparentItems],['matte',matteItems],['stopsol',stopsolItems],['reed',reedItems],['patterned',patternedItems],['lacobel',lacobelItems],['matelac',matelacItems],['mirrors',mirrorItems]];
 for(const [category,items] of materialCategories){
- for(const item of items(catalogue.items).filter(item=>!retiredFillings.has(item.id))){
+ for(const item of (publicMirrorMode&&category==='mirrors'?publicMirrorMaterials(catalogue.items):items(catalogue.items)).filter(item=>!retiredFillings.has(item.id))){
   const b=document.createElement('button');b.type='button';b.dataset.glass=item.id;b.dataset.category=category;b.textContent=item.title;if(['lacobel','matelac','mirrors'].includes(category)){const chip=document.createElement('span');chip.className='painted-chip';chip.style.backgroundColor=item.color;chip.setAttribute('aria-hidden','true');b.prepend(chip);}$('#'+category+'-materials').append(b);
  }
  $('#'+category+'-toggle').onclick=()=>{
@@ -217,7 +223,7 @@ for(const [category,items] of materialCategories){
  };
 }
 $('#glass-categories').querySelectorAll('[data-glass]').forEach(b=>b.onclick=()=>{
- s.glass=b.dataset.glass;s.glassOpaque=!!(glassItems[s.glass].mirror||glassItems[s.glass].opaque);controls();update();
+ if(publicMirrorMode&&!publicMirrorMaterials(catalogue.items).some(m=>m.id===b.dataset.glass))return;s.glass=b.dataset.glass;s.glassOpaque=!!(glassItems[s.glass].mirror||glassItems[s.glass].opaque);controls();update();
  for(const [category] of materialCategories){$('#'+category+'-materials').hidden=true;$('#'+category+'-toggle').setAttribute('aria-expanded','false');}
  if(b.dataset.category)$('#'+b.dataset.category+'-toggle').focus({preventScroll:true});
 });
@@ -256,7 +262,7 @@ function renderProject(){
 function activate(id){project.activeId=id;const view=s.view;Object.assign(s,structuredClone(project.current().config),{view});
  $('#width').value=s.w;$('#height').value=s.h;for(const id of ['side','reed','origin','count'])$('#'+id).value=id==='count'?s.hinges.length:s[id];controls();update();fit();}
 $('#facade-select').onchange=e=>activate(e.target.value);
-$('#facade-name').oninput=e=>{project.current().name=e.target.value.trim()||'Без названия';renderProject();saveProject();};
+$('#facade-name').oninput=e=>{project.current().name=e.target.value.trim()||'Без названия';renderProject();if(publicMirrorMode)refreshMirrorUI(s,project);saveProject();};
 $('#remove-facade').onclick=()=>{project.update(s);if(project.remove())activate(project.activeId);};
 $('#undo-remove').onclick=()=>{project.update(s);if(project.undoRemove())activate(project.activeId);};
 $('#add-facade').onclick=()=>$('#add-dialog').showModal();
@@ -264,7 +270,7 @@ $('#close-add').onclick=()=>$('#add-dialog').close();
 for(const kind of ['mirror','copy','new'])$('#add-'+kind).onclick=()=>{project.update(s);const item=project.add(kind);$('#add-dialog').close();activate(item.id);};
 
 $('#profile-details').onclick=()=>{const p=profiles.find(p=>p.id===s.profile);$('#detail-title').textContent='MODUS '+assemblyLabel(p);$('#detail-body').innerHTML=svgSection(p.id,colors[s.color][1],true)+(s.handle?svgSection('13-01',colors[s.color][1],true):'')+`<p class="section-source">${sectionNotes}</p><p>Габарит сечения ${p.b} × ${p.d} мм. Стекло 4 мм. Минимальный размер в модели — 200 × 200 мм; это не производственный допуск. Рекомендуемые максимальные размеры: высота ${p.h}, ширина ${p.w} мм.</p><p>Для стекла: из ширины вычитается ${p.deltaW??p.delta} мм, из высоты — ${p.deltaH??p.delta} мм. ${p.edge?'Кромки стекла дополнительно обрабатываются; заполнение вклеивается.':''}</p><p>${p.note||'Цвета указаны по каталогу; доступность проверяется при заказе.'}</p><p>Сечения построены по каталогу, неуказанные толщины и радиусы оценочные. Петли условные. Чертежи обработки на странице 65 относятся к сборочным уголкам, а не к присадке петель. Для производства необходима выбранная модель петли и согласованный чертёж.</p>`;$('#details').showModal();};$('#close-details').onclick=()=>$('#details').close();
-$('#confirm-project').onclick=()=>{project.update(s);confirmation.confirm(project.items,!project.items.some(item=>validate(item.config).errors.length));confirmationControls();saveProject();};
+$('#confirm-project').onclick=()=>{project.update(s);confirmation.confirm(project.items,!project.items.some(item=>validate(item.config).errors.length));confirmationControls();if(publicMirrorMode)refreshMirrorUI(s,project);saveProject();};
 $('#send-project').onclick=event=>{
  project.update(s);
  if(!confirmationControls()){event.preventDefault();event.stopImmediatePropagation();return;}
@@ -286,62 +292,64 @@ if(quote) $('#export').onclick=()=>{project.update(s);if(project.items.some(item
 // Explicit review link only; the ordinary configurator still starts empty.
 if(['raywall-optics','raywall-studio'].includes(new URLSearchParams(location.search).get('preview'))){
  s.glass='raywall90__standard';showSampleCabinet='kitchen';project.update(s);
- if(new URLSearchParams(location.search).get('preview')==='raywall-studio')showSampleCabinet=false;
+ if(!publicMirrorMode&&new URLSearchParams(location.search).get('preview')==='raywall-studio')showSampleCabinet=false;
  $('#kitchen-cabinet').setAttribute('aria-pressed',String(!!showSampleCabinet));
 
 }
+if(publicMirrorMode)installMirrorUI(s,update);
 controls();update();fit();
 
-if(new URLSearchParams(location.search).get('preview')==='moru-studio'){s.glass='moru-ultra__standard';showSampleCabinet=false;project.update(s);controls();update();fit();}
+if(!publicMirrorMode&&new URLSearchParams(location.search).get('preview')==='moru-studio'){s.glass='moru-ultra__standard';showSampleCabinet=false;project.update(s);controls();update();fit();}
 
-if(new URLSearchParams(location.search).get('preview')==='estriado-studio'){s.glass='estriado__standard';showSampleCabinet=false;project.update(s);controls();update();fit();}
+if(!publicMirrorMode&&new URLSearchParams(location.search).get('preview')==='estriado-studio'){s.glass='estriado__standard';showSampleCabinet=false;project.update(s);controls();update();fit();}
 
-if(new URLSearchParams(location.search).get('preview')==='vision-sun-studio'){s.glass='vison-sun__standard';showSampleCabinet=false;project.update(s);controls();update();fit();}
+if(!publicMirrorMode&&new URLSearchParams(location.search).get('preview')==='vision-sun-studio'){s.glass='vison-sun__standard';showSampleCabinet=false;project.update(s);controls();update();fit();}
 
-if(new URLSearchParams(location.search).get('preview')==='flutelite-studio'){s.glass='flutelite-s__standard';showSampleCabinet=false;project.update(s);controls();update();fit();}
+if(!publicMirrorMode&&new URLSearchParams(location.search).get('preview')==='flutelite-studio'){s.glass='flutelite-s__standard';showSampleCabinet=false;project.update(s);controls();update();fit();}
 
-if(new URLSearchParams(location.search).get('preview')==='krezet-studio'){s.glass='krezet__standard';showSampleCabinet=false;project.update(s);controls();update();fit();}
+if(!publicMirrorMode&&new URLSearchParams(location.search).get('preview')==='krezet-studio'){s.glass='krezet__standard';showSampleCabinet=false;project.update(s);controls();update();fit();}
 
-if(new URLSearchParams(location.search).get('preview')==='diamant-studio'){s.glass='diamant__standard';showSampleCabinet=false;project.update(s);controls();update();fit();}
+if(!publicMirrorMode&&new URLSearchParams(location.search).get('preview')==='diamant-studio'){s.glass='diamant__standard';showSampleCabinet=false;project.update(s);controls();update();fit();}
 
-if(new URLSearchParams(location.search).get('preview')==='gothic-studio'){s.glass='gothic__standard';showSampleCabinet=false;project.update(s);controls();update();fit();}
+if(!publicMirrorMode&&new URLSearchParams(location.search).get('preview')==='gothic-studio'){s.glass='gothic__standard';showSampleCabinet=false;project.update(s);controls();update();fit();}
 
-if(new URLSearchParams(location.search).get('preview')==='kathedral-studio'){s.glass='kathedral-klein__standard';showSampleCabinet=false;project.update(s);controls();update();fit();}
+if(!publicMirrorMode&&new URLSearchParams(location.search).get('preview')==='kathedral-studio'){s.glass='kathedral-klein__standard';showSampleCabinet=false;project.update(s);controls();update();fit();}
 
-if(new URLSearchParams(location.search).get('preview')==='aqualite-studio'){s.glass='kathedralaqualite__standard';showSampleCabinet=false;project.update(s);controls();update();fit();}
+if(!publicMirrorMode&&new URLSearchParams(location.search).get('preview')==='aqualite-studio'){s.glass='kathedralaqualite__standard';showSampleCabinet=false;project.update(s);controls();update();fit();}
 
-if(new URLSearchParams(location.search).get('preview')==='krepi-studio'){s.glass='krepi__standard';showSampleCabinet=false;project.update(s);controls();update();fit();}
+if(!publicMirrorMode&&new URLSearchParams(location.search).get('preview')==='krepi-studio'){s.glass='krepi__standard';showSampleCabinet=false;project.update(s);controls();update();fit();}
 
-if(new URLSearchParams(location.search).get('preview')==='silvit-studio'){s.glass='silvit__standard';showSampleCabinet=false;project.update(s);controls();update();fit();}
+if(!publicMirrorMode&&new URLSearchParams(location.search).get('preview')==='silvit-studio'){s.glass='silvit__standard';showSampleCabinet=false;project.update(s);controls();update();fit();}
 
-if(new URLSearchParams(location.search).get('preview')==='atlantic-studio'){s.glass='monumental-atlantic__standard';showSampleCabinet=false;project.update(s);controls();update();fit();}
+if(!publicMirrorMode&&new URLSearchParams(location.search).get('preview')==='atlantic-studio'){s.glass='monumental-atlantic__standard';showSampleCabinet=false;project.update(s);controls();update();fit();}
 
-if(new URLSearchParams(location.search).get('preview')==='hithicross-studio'){s.glass='hithicross__standard';showSampleCabinet=false;project.update(s);controls();update();fit();}
+if(!publicMirrorMode&&new URLSearchParams(location.search).get('preview')==='hithicross-studio'){s.glass='hithicross__standard';showSampleCabinet=false;project.update(s);controls();update();fit();}
 
-if(new URLSearchParams(location.search).get('preview')==='dichroic-studio'){s.glass='dihroichnoe-steklo__standard';showSampleCabinet=false;project.update(s);controls();update();fit();}
+if(!publicMirrorMode&&new URLSearchParams(location.search).get('preview')==='dichroic-studio'){s.glass='dihroichnoe-steklo__standard';showSampleCabinet=false;project.update(s);controls();update();fit();}
 
-if(new URLSearchParams(location.search).get('preview')==='painted-studio'){s.glass='lacobel-1014__standard';showSampleCabinet=false;project.update(s);controls();update();fit();}
+if(!publicMirrorMode&&new URLSearchParams(location.search).get('preview')==='painted-studio'){s.glass='lacobel-1014__standard';showSampleCabinet=false;project.update(s);controls();update();fit();}
 
-if(new URLSearchParams(location.search).get('preview')==='mirrors-studio'){s.glass='zerkalo-serebro__standard';showSampleCabinet=false;project.update(s);controls();update();fit();}
+if(!publicMirrorMode&&new URLSearchParams(location.search).get('preview')==='mirrors-studio'){s.glass='zerkalo-serebro__standard';showSampleCabinet=false;project.update(s);controls();update();fit();}
 
-if(new URLSearchParams(location.search).get('preview')==='photobox-studio'){s.glass='zerkalo-serebro__standard';showPhotobox=true;$('#photobox-toggle').setAttribute('aria-pressed','true');showSampleCabinet=false;project.update(s);controls();update();fit();}
+if(!publicMirrorMode&&new URLSearchParams(location.search).get('preview')==='photobox-studio'){s.glass='zerkalo-serebro__standard';showPhotobox=true;$('#photobox-toggle').setAttribute('aria-pressed','true');showSampleCabinet=false;project.update(s);controls();update();fit();}
 
-if(new URLSearchParams(location.search).get("preview")==="mf-series"){selectProfile("MF20");}
+if(!publicMirrorMode&&new URLSearchParams(location.search).get("preview")==="mf-series"){selectProfile("MF20");}
 
-if(new URLSearchParams(location.search).get("preview")==="mf-handles"){selectProfile("MF31");document.querySelector('[data-view="profile"]').click();}
+if(!publicMirrorMode&&new URLSearchParams(location.search).get("preview")==="mf-handles"){selectProfile("MF31");document.querySelector('[data-view="profile"]').click();}
 
-if(new URLSearchParams(location.search).get("preview")==="mf20-handles"){selectProfile("MF21");document.querySelector('[data-view="profile"]').click();}
+if(!publicMirrorMode&&new URLSearchParams(location.search).get("preview")==="mf20-handles"){selectProfile("MF21");document.querySelector('[data-view="profile"]').click();}
 
 installLayout({project,state:s,activate,update,fit,saveProject,T,camera,surface,getProduct:()=>productGroup,selectInScene:id=>{const position=camera.position.clone(),target=orbit.target.clone();activate(id);camera.position.copy(position);orbit.target.copy(target);orbit.update();}});
 
+if(publicMirrorMode)refreshMirrorUI(s,project);
 // Public reset is scoped to facade positions; other quote products are preserved.
 if(!window.alfaDesktop){
  const start=document.createElement('button');start.id='start-over';start.type='button';start.textContent='Начать сначала';
  document.querySelector('#add-facade').before(start);
  start.onclick=()=>{
-  if(!confirm('Начать сначала? Все фасады, их названия, номера, связи и настройки будут сброшены. Фасады будут удалены из «Моего расчёта». Другие изделия останутся.'))return;
-  for(const item of quote.store.all())if(item.type==='facade')quote.store.remove(item.type,item.id);
-  for(const key of ['agm-facade-editor-v1','rf-layout-numbers','rf-layout-links'])localStorage.removeItem(key);
+  if(!confirm(publicMirrorMode?'Начать сначала? Зеркала этого проекта и их настройки будут сброшены. Другие изделия останутся в «Моём расчёте».':'Начать сначала? Все фасады, их названия, номера, связи и настройки будут сброшены. Фасады будут удалены из «Моего расчёта». Другие изделия останутся.'))return;
+  for(const item of quote.store.all())if(item.type==='facade'&&publicMirror(item.data?.config)===publicMirrorMode)quote.store.remove(item.type,item.id);
+  for(const key of [publicMirrorMode?'agm-framed-mirror-editor-v1':'agm-facade-editor-v1','rf-layout-numbers','rf-layout-links'])localStorage.removeItem(key);
   const url=new URL(location.href);url.searchParams.delete('quote-edit');url.searchParams.delete('preview');url.hash='';location.replace(url.href);
  };
 }

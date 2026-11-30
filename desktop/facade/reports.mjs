@@ -3,7 +3,7 @@ import {estimate} from './estimate.mjs';
 import {facadeNumber} from './layout.mjs';
 import {readFileSync} from 'node:fs';
 import {profiles,colors,glassCut,validate,orderProfileLabel} from './data.js';
-import {glasses} from './data.js?v=mf-series-20261021';
+import {glasses} from './data.js?v=20261127-grip';
 import {facadeEntry} from './quote.js';
 import {render as production} from './manager-report.mjs';
 import store from '../agm-configurator/quote-store.cjs';

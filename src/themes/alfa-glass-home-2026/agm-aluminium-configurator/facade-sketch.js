@@ -1,9 +1,10 @@
+import {hangerSvg} from './mirror-rules.js';
 import {gripPosition} from './grip-position.js';
 import {reedSlugs} from './glass-groups.js';
 import {colors} from './data.js';
 export function sketch(c,p,g){
  const scale=Math.min(205/c.w,208/c.h),w=c.w*scale,h=c.h*scale,x=(320-w)/2,y=(278-h)/2;
- const pins=c.hinges.map((v,i)=>'<circle r="3.6" fill="#147097" cx="'+(c.side==='left'?x+5:x+w-5)+'" cy="'+(p.series==='MF-20'?(i?y+h-5:y+5):y+v*scale)+'"/>').join('');
+ const pins=hangerSvg(c,x,y,w,h)+c.hinges.map((v,i)=>'<circle r="3.6" fill="#147097" cx="'+(c.side==='left'?x+5:x+w-5)+'" cy="'+(p.series==='MF-20'?(i?y+h-5:y+5):y+v*scale)+'"/>').join('');
  const ribs=reedSlugs.includes(g?.slug)?'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="url(#reed-'+c.reed+')"/>':'';
  const pattern='<defs><pattern id="reed-'+c.reed+'" width="6" height="6" patternUnits="userSpaceOnUse"><path d="'+(c.reed==='horizontal'?'M0 1H6':'M1 0V6')+'" stroke="#586970" opacity=".45"/></pattern></defs>';
  const handleHeight=(c.handle?Math.min(250,c.h-80):p.gripLength||c.h)*scale;

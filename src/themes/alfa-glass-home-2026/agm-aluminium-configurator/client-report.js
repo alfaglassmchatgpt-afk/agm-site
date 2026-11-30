@@ -1,7 +1,7 @@
-import {sketch} from './facade-sketch.js';
+import {sketch} from './facade-sketch.js?v=20261130-mirrors';
 import {profiles,colors} from './data.js';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const publicSummary=s=>String(s||'').split('\n').filter(line=>/^(?:\d+ × |Профиль:|Цвет:|Заполнение:|Петли:|Присадки под петли:|Направление рифления:|Маскировка зоны вклейки:|Количество:|Центр ручки:)/.test(line)).map(line=>line.split('; координаты от верха')[0]).join('\n');
+const publicSummary=s=>String(s||'').split('\n').filter(line=>/^(?:\d+ × |Профиль:|Цвет:|Заполнение:|Петли:|Присадки под петли:|Присадки под навесы:|Обработка зеркала:|Комплектация рамы:|Комплект крепления на стену:|Направление рифления:|Маскировка зоны вклейки:|Количество:|Центр ручки:)/.test(line)).map(line=>line.split('; координаты от верха')[0]).join('\n');
 // Client-only document: do not serialize the source configuration or production sheets.
 export function renderProject(items,catalog,group){
  const positions=group(items),cards=[];

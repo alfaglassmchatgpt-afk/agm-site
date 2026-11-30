@@ -1,29 +1,32 @@
+import {isMirrorConfig,hangerNote,wallKit} from './mirror-rules.js';
+export const quoteItemId=i=>isMirrorConfig(i.config)?'framed-mirror:'+i.id:i.id;
 import {gripPosition} from './grip-position.js';
 import {hardwareSummary} from './public-options.js?v=20261126-public';
 import {reedSlugs} from './glass-groups.js';
 import {numberFacades} from './project.js?v=layout-20261124';
-import {profiles,colors,glasses,validate,orderProfileLabel,glassCut} from './data.js?v=mf-series-20261021';
+import {profiles,colors,glasses,validate,orderProfileLabel,glassCut} from './data.js?v=20261127-grip';
 
 // Product-specific serialization; storage and checkout live in the shared configurator.
 export function facadeEntry(item,confirmed){
  const c=item.config,p=profiles.find(p=>p.id===c.profile),cut=c.glass==='none'?null:glassCut(c);
- return {id:item.id,type:'facade',title:item.name,data:structuredClone(item),
-  editUrl:'/wp-content/themes/alfa-glass-home-2026/agm-aluminium-configurator/index.html?quote-edit='+encodeURIComponent(item.id),
+ return {id:quoteItemId(item),type:'facade',title:isMirrorConfig(c)?item.name.replace(/^Фасад(?= |$)/u,'Зеркало'):item.name,data:structuredClone(item),
+  editUrl:(isMirrorConfig(c)?'/konfigurator-zerkal/':'/wp-content/themes/alfa-glass-home-2026/agm-aluminium-configurator/index.html')+'?quote-edit='+encodeURIComponent(item.id),
   errors:[...validate(c).errors,...(confirmed?[]:['Подтвердите изменённую конфигурацию фасадов.'])],
   summary:[c.w+' × '+c.h+' мм; количество: 1','Профиль: MODUS '+orderProfileLabel(p,c.handle),'Цвет: '+colors[c.color][0],'Заполнение: '+glasses[c.glass][0],
    cut?'Стекло: '+cut.width+' × '+cut.height+' × 4 мм':'Без наполнения',
-   'Присадки под петли: '+(c.hinge==='custom'?'Другая петля: '+c.customHinge+' — согласовать совместимость и присадку':({none:'Без петель',mf20:'Скрытые MF 20',narrow:'Для узкого профиля',mzf:'MZF 63',blum:'BLUM 71B950A',cup:'Чашка 35 мм — модель уточнить'}[c.hinge]||c.hinge))+'; сторона: '+(c.side==='left'?'слева':'справа')+'; координаты от верха, мм: '+c.hinges.join(', '),
+   ...(isMirrorConfig(c)?['Присадки под навесы: 2 шт. '+hangerNote,'Обработка зеркала: Резка, Полированная кромка, Защитная плёнка 80 мкм','Комплектация рамы: Уплотнитель, Уголки, Винты','Комплект крепления на стену: '+(c.wallMountKit?wallKit.map(x=>x.name+' — '+x.quantity+' '+x.unit).join('; '):'Без комплекта')]:['Присадки под петли: '+(c.hinge==='custom'?'Другая петля: '+c.customHinge+' — согласовать совместимость и присадку':({none:'Без петель',mf20:'Скрытые MF 20',narrow:'Для узкого профиля',mzf:'MZF 63',blum:'BLUM 71B950A',cup:'Чашка 35 мм — модель уточнить'}[c.hinge]||c.hinge))+'; сторона: '+(c.side==='left'?'слева':'справа')+'; координаты от верха, мм: '+c.hinges.join(', ')]),
    ...(p.gripLength?['Центр ручки: '+gripPosition(p,c)+' мм от низа фасада; хват '+p.gripLength+' мм']:[]),
-   ...hardwareSummary(c),
+   ...(isMirrorConfig(c)?[]:hardwareSummary(c)),
    ...(reedSlugs.includes(c.glass.split('__')[0])?['Направление рифления: '+(c.reed==='vertical'?'вертикальное':'горизонтальное')]:[]),
-   'Маскировка зоны вклейки: '+(c.mask?'да':'нет'),...validate(c).warnings,'Параметры предварительные; производственный чертёж согласовать.'].join('\n')};
+   ...(isMirrorConfig(c)?[]:['Маскировка зоны вклейки: '+(c.mask?'да':'нет')]),...validate(c).warnings,'Параметры предварительные; производственный чертёж согласовать.'].join('\n')};
 }
 
 export function connectFacadeQuote(project,confirmation,quote){
- const key='agm-facade-editor-v1';
+ const mirror=isMirrorConfig(project.current().config),key=mirror?'agm-framed-mirror-editor-v1':'agm-facade-editor-v1';
+ const belongs=e=>e.type==='facade'&&isMirrorConfig(e.data?.config)===mirror;
  let previous=[];
- const validData=i=>i&&typeof i.id==='string'&&typeof i.name==='string'&&i.config&&profiles.some(p=>p.id===i.config.profile)&&glasses[i.config.glass]&&colors[i.config.color]&&Array.isArray(i.config.hinges);
- const existing=quote.store.all().filter(e=>e.type==='facade');
+ const validData=i=>i&&typeof i.id==='string'&&typeof i.name==='string'&&i.config&&profiles.some(p=>p.id===i.config.profile)&&glasses[i.config.glass]&&colors[i.config.color]&&Array.isArray(i.config.hinges)&&isMirrorConfig(i.config)===mirror;
+ const existing=quote.store.all().filter(belongs);
  const saved=JSON.parse(localStorage.getItem(key)||'null');
  if(saved){
   if(!Array.isArray(saved.items)||!saved.items.length||!saved.items.every(validData))throw Error('Сохранённый проект фасадов требует проверки. Исходные данные не удалены.');
@@ -31,7 +34,7 @@ export function connectFacadeQuote(project,confirmation,quote){
  }else if(existing.length){project.items=existing.map(e=>e.data);}
  for(const entry of existing){
   if(!validData(entry.data))throw Error('Проверьте сохранённый фасад.');
-  const n=project.items.findIndex(i=>i.id===entry.id);if(n>=0)project.items[n]=structuredClone(entry.data);else project.items.push(structuredClone(entry.data));
+  const n=project.items.findIndex(i=>i.id===entry.data.id);if(n>=0)project.items[n]=structuredClone(entry.data);else project.items.push(structuredClone(entry.data));
  }
  const confirmedBeforeRename=confirmation.signature===confirmation.fingerprint(project.items);
  numberFacades(project.items);
@@ -43,8 +46,8 @@ export function connectFacadeQuote(project,confirmation,quote){
  previous=existing.map(e=>facadeEntry(e.data,!e.errors.length));
  function save(addAll=false){
   localStorage.setItem(key,JSON.stringify({items:project.items,nextId:project.nextId,activeId:project.activeId,signature:confirmation.signature}));
-  const currentIds=new Set(quote.store.all().filter(e=>e.type==='facade').map(e=>e.id));
-  const entries=project.items.filter(i=>addAll||currentIds.has(i.id)).map(i=>facadeEntry(i,confirmed()));
+  const currentIds=new Set(quote.store.all().filter(belongs).map(e=>e.id));
+  const entries=project.items.filter(i=>addAll||currentIds.has(quoteItemId(i))).map(i=>facadeEntry(i,confirmed()));
   previous=quote.store.sync(entries,previous);
  }
  return {save};

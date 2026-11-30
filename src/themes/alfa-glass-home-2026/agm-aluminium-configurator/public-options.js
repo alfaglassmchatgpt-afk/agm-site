@@ -25,7 +25,7 @@ export function hardwareSummary(c){
  return [...(drilling?[drilling+'; количество: '+c.hinges.length]:[]),...(c.suppliedHinge?["Петли в комплекте: "+(supply?supply+'; количество: '+(c.suppliedHingeCount||0):'Без петель')]:[])];
 }
 export function installPublicHardware({state:s,allowed,change}){
- if(window.alfaDesktop)return ()=>{};
+ if(window.alfaDesktop||s.productKind==='framed-mirror')return ()=>{};
  const old=document.querySelector('#hinge'),section=old.closest('section');
  section.querySelector('h2').textContent='Присадки';old.closest('label').style.setProperty('display','none','important');
  const label=document.createElement('label');label.textContent='Под какую петлю';

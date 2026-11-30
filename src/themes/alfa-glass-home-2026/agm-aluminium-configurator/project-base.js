@@ -6,8 +6,8 @@ export function numberFacades(items){
   if(item.pairId&&!pairs.has(item.pairId))pairs.set(item.pairId,pairs.size+1);
   const number=item.number??/^facade-(\d+)$/.exec(item.id)?.[1];
   if(!number)continue;
-  const generated=!item.name||/^Фасад \d+$/.test(item.name)||/^Пара \d+ · (левая|правая) створка$/.test(item.name)||/ — (копия|пара)$/.test(item.name);
-  if(generated)item.name=item.pairId?'Пара '+pairs.get(item.pairId)+' · '+(item.config.side==='left'?'левая':'правая')+' створка':'Фасад '+number;
+  const generated=!item.name||/^(?:Фасад|Зеркало) \d+$/.test(item.name)||/^Пара \d+ · (левая|правая) створка$/.test(item.name)||/ — (копия|пара)$/.test(item.name);
+  if(generated)item.name=item.pairId?'Пара '+pairs.get(item.pairId)+' · '+(item.config.side==='left'?'левая':'правая')+' створка':(item.config.productKind==='framed-mirror'?'Зеркало ':'Фасад ')+number;
  }
 }
 export class FacadeProject {

@@ -43,6 +43,7 @@ function agm_facade_sketch($c,$color,$glassColor,$ribbed) {
         $v=$c['reed']==='vertical';
         for ($d=6;$d<($v?$w:$h);$d+=6) $svg.='<path stroke="#819397" d="M'.($v?$x+$d:$x).' '.($v?$y:$y+$d).($v?'v'.$h:'h'.$w).'"/>';
     }
+    if (($c['productKind']??'')==='framed-mirror') foreach ([$x,$x+$w] as $cx) $svg.='<circle data-mirror-hanger="true" cx="'.$cx.'" cy="'.($y+$h/3).'" r="3" fill="#101820"/>';
     foreach ($c['hinges'] as $i=>$pos) {
         $cy=$c['hinge']==='mf20'?($i?$y+$h-4:$y+4):$y+$pos*$scale;
         $svg.='<circle cx="'.($c['side']==='left'?$x+3:$x+$w-3).'" cy="'.$cy.'" r="3" fill="#135275"/>';
@@ -89,6 +90,8 @@ function agm_facade_report($p) {
         if (($c['hinge']??'')==='custom' && (!is_string($c['customHinge']??null) || !trim($c['customHinge']) || !preg_match('/^.{1,120}$/us', $c['customHinge']))) throw new InvalidArgumentException();
         $glass=$glasses[$c['glass']]??null; $pins=$c['hinges']; sort($pins,SORT_NUMERIC);
         if (!$profile || !$color || (!isset($glass) && $c['glass']!=='none') || !isset($hinges[$c['hinge']]) || !in_array($c['side'],['left','right'],true) || !is_int($w) || !is_int($h) || min($w,$h)<200 || max($w,$h)>6000) throw new InvalidArgumentException();
+        $framedMirror=($c['productKind']??'')==='framed-mirror';
+        if ($framedMirror && (!in_array($c['profile'],['01','02'],true) || empty($glass['mirror']) || $c['glass']==='zerkalo-gezella__standard' || $c['hinge']!=='none' || $pins || !empty($c['handle']) || !is_bool($c['wallMountKit']??null))) throw new InvalidArgumentException();
         foreach ($pins as $pos) if (!is_int($pos)||$pos<=0||$pos>=$h) throw new InvalidArgumentException();
         $ribbed=$glass && in_array($glass['slug'],$db['reedSlugs'],true);
         $name=$glass['title']??'Без наполнения'; $side=$c['side']==='left'?'левая':'правая';
@@ -120,6 +123,7 @@ function agm_facade_report($p) {
         }
         $sketch=agm_facade_sketch($c,$color[1],$glass['color']??'white',$ribbed);
         $cards.='<article>'.$sketch.'<div><h3>'.$title.' · '.$qty.' шт.</h3><p>'.esc_html($base.($handle?' + '.$handle:'').' · '.$color[0]).'</p><p>Стекло: '.esc_html($name).'</p><p>Петли: '.esc_html($c['hinge']==='custom'?$c['customHinge'].' — совместимость и присадку согласовать':$hinges[$c['hinge']]).($pins?' · '.count($pins).' шт. на фасад, '.$side.' стойка':'').'</p></div></article>';
+        if ($framedMirror) $cards.='<p>Зеркало в раме: Резка, Полированная кромка, Защитная плёнка 80 мкм. Рама: Уплотнитель, Уголки, Винты. Две присадки под навесы, вид сзади, условно на 1/3 высоты от верха. Форма вырезов зависит от профиля.</p><p>'.($c['wallMountKit']?'Комплект крепления на стену: 2 дюбеля и 2 Г-образных шурупа-костыля.':'Без комплекта крепления на стену.').'</p>';
         if ($pins) {
             $hidden=$c['hinge']==='mf20';
             $detail=$hidden?'Обработать верхний и нижний углы: поперечины и петлевая стойка. Чертежи MODUS, стр. 68–69.':($c['hinge']==='mzf'?'Паз 41 × 10 мм, R5. Окно 19 × 16 мм. Два отверстия Ø4,3 мм с зенковкой Ø8 мм, межцентровое расстояние 28 мм. Ориентацию и привязки сверить с чертежом MODUS, стр. 66.':'Размеры выборки и креплений согласовать по монтажному чертежу выбранной петли.');
