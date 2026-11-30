@@ -1,4 +1,5 @@
 export const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+export const wholeRubles=n=>Number.isFinite(n)?Math.round(n):null;
 const fillTypes=new Set(['glass','cutting','film','edge','bond','size-review']);
 export function splitFacadeRows(result,items,selected){
  const item=items.find(i=>i.id===selected),frame=[],filling=[];
@@ -16,4 +17,4 @@ export function splitFacadeRows(result,items,selected){
  }
  return {frame,filling};
 }
-export function rowsTable(rows){return rows.length?'<div class="rf-price-scroll"><table><thead><tr><th>Позиция</th><th>Количество</th><th>Цена за единицу, ₽</th><th>Сумма, ₽</th><th></th></tr></thead><tbody>'+rows.map(r=>'<tr data-row="'+esc(r.id)+'"><td>'+esc(r.name)+'<small>'+esc(r.note)+'</small>'+(r.manual?'<small>Цена изменена вручную</small>':'')+'</td><td>'+Number(r.quantity.toFixed(4))+' '+esc(r.unit)+'</td><td><input data-price type="number" min="0" step="0.01" value="'+(r.price??'')+'" '+(r.excluded?'disabled':'')+'></td><td>'+(r.excluded?'Исключена':r.sum??'Не рассчитана')+'</td><td><button data-reset>Вернуть расчётную</button><label><input data-exclude type="checkbox" '+(r.excluded?'checked':'')+'> Исключить</label></td></tr>').join('')+'</tbody></table></div>':'<p>Нет позиций.</p>';}
+export function rowsTable(rows){return rows.length?'<div class="rf-price-scroll"><table><thead><tr><th>Позиция</th><th>Количество</th><th>Цена за единицу, ₽</th><th>Сумма, ₽</th><th></th></tr></thead><tbody>'+rows.map(r=>'<tr data-row="'+esc(r.id)+'"><td>'+esc(r.name)+'<small>'+esc(r.note)+'</small>'+(r.manual?'<small>Цена изменена вручную</small>':'')+'</td><td>'+Number(r.quantity.toFixed(4))+' '+esc(r.unit)+'</td><td><input data-price type="number" min="0" step="1" value="'+(wholeRubles(r.price)??'')+'" placeholder="'+esc(r.priceReason||'Укажите цену')+'" title="'+esc(r.priceReason||'Цена в целых рублях')+'" '+(r.excluded?'disabled':'')+'>'+ (r.price==null?'<small>'+esc(r.priceReason||'Ставка не найдена: укажите цену вручную')+'</small>':'')+'</td><td>'+(r.excluded?'Исключена':wholeRubles(r.sum)??'Не рассчитана')+'</td><td><button data-reset>Вернуть расчётную</button><label><input data-exclude type="checkbox" '+(r.excluded?'checked':'')+'> Исключить</label></td></tr>').join('')+'</tbody></table></div>':'<p>Нет позиций.</p>';}

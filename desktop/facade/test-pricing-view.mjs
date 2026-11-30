@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {drillingTypes,drillingService} from './drilling.mjs';
-import {splitFacadeRows,rowsTable} from './pricing-view.mjs';
+import {splitFacadeRows,rowsTable,wholeRubles} from './pricing-view.mjs';
 const rules={drilling:12,specialDrilling:34},config={hinges:[100,500],hinge:'narrow'};
 assert.equal(drillingTypes.length,14);
 for(const type of drillingTypes){const d=drillingService({drillingType:type.id},config,rules);assert.equal(d.price,type.special?34:12);assert.equal(d.quantity,2);assert.equal(d.name,type.name);}
@@ -15,3 +15,6 @@ assert(!rowsTable(a.frame).includes('Name A'));assert(!rowsTable(a.frame).includ
 const whole={rows:[{...result.rows[3],unit:'хлыст',quantity:2,sum:200}],plans:[{key:'p',complete:true,parts:result.plans[0].parts,bars:[{parts:[{owner:'a',length:1000}]},{parts:[{owner:'b',length:2000}]}]}]};
 assert.equal(splitFacadeRows(whole,items,'a').frame[0].quantity,1);assert.equal(splitFacadeRows(whole,items,'b').frame[0].sum,100);
 console.log('PASS all drilling types, counts, legacy selection, per-facade groups, names, shared cost reconciliation and short-handle bars');
+assert.equal(wholeRubles(67.58),68);assert.equal(wholeRubles(null),null);assert.equal(wholeRubles(0),0);
+const fields=rowsTable([{id:'test',name:'Test',quantity:.2112,unit:'м²',price:320.49,sum:67.58},{id:'missing',name:'Profile',quantity:1,price:null,sum:null,priceReason:'Введите курс ЦБ'}]);
+assert(fields.includes('step="1" value="320"'));assert(fields.includes('>68</td>'));assert(fields.includes('0.2112'));assert(fields.includes('placeholder="Введите курс ЦБ"'));assert(fields.includes('Не рассчитана'));

@@ -4,6 +4,8 @@ fs.mkdirSync(out,{recursive:true});
 const source=path.join(root,'src/themes/alfa-glass-home-2026');
 const dest=path.join(out,'agm-aluminium-configurator');
 fs.cpSync(path.join(source,'agm-aluminium-configurator'),dest,{recursive:true});
+// Desktop archives each workspace separately and retains its existing draft key.
+const quotePath=path.join(dest,'quote.js');fs.writeFileSync(quotePath,fs.readFileSync(quotePath,'utf8').replace("key=mirror?'agm-framed-mirror-editor-v1':'agm-facade-editor-v1'","key='agm-facade-editor-v1'"));
 fs.mkdirSync(path.join(out,'agm-configurator'),{recursive:true});
 fs.copyFileSync(path.join(source,'agm-configurator/quote-store.js'),path.join(out,'agm-configurator/quote-store.js'));
 fs.cpSync(path.join(root,'.local/facade-desktop-assets'),out,{recursive:true});

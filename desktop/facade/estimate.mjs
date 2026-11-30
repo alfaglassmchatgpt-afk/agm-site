@@ -56,5 +56,5 @@ export function estimate(items,catalog,settings,overrides={},choices={}){
   add('profile:'+key,g.article+' · '+g.color,quantity,g.whole?'хлыст':'м',hasRate?(g.whole?plan.cost:usageCost)*rules.materialFactor/quantity:null,g.whole?'Оплата целых хлыстов':'Только расход деталей; отходы клиенту не начисляются');
  }
  for(const x of settings.extraRows||[])add(x.id,x.name,Number(x.quantity),x.unit,Number(x.price));
- const priced=priceRows(rows,overrides),total=totalRows(priced);return {rows:priced,plans,warnings,...total,complete:total.complete&&plans.every(p=>p.complete),total:total.complete&&plans.every(p=>p.complete)?total.total:null,settings,revision:catalog.revision};
+ const priced=priceRows(rows,overrides).map(r=>({...r,priceReason:r.price==null?(!hasRate&&(r.id.startsWith('profile:')||/:(corner|seal|hinges)$/.test(r.id))?'Введите курс ЦБ':r.note||'Ставка не найдена в прайсе'):''})),total=totalRows(priced);return {rows:priced,plans,warnings,...total,complete:total.complete&&plans.every(p=>p.complete),total:total.complete&&plans.every(p=>p.complete)?total.total:null,settings,revision:catalog.revision};
 }
