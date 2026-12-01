@@ -14,9 +14,9 @@
 
 .preview-card .project-fields .facade-number-field{flex:0 0 90px;min-width:90px}#facade-number-error{color:#d06d26;font-size:13px;margin:6px 0}#facade-number-error:empty{display:none}
 
-.rf-pricing{grid-column:1/-1;padding:24px;margin:20px 0;background:#fff;color:#193844;border:1px solid #b7c9d1;border-radius:16px}.rf-price-settings{display:flex;flex-wrap:wrap;gap:14px;align-items:end}.rf-pricing input,.rf-pricing select,.rf-pricing button{background:#f5f9fa;color:#183846;border:1px solid #829da9;border-radius:5px;padding:8px;font:inherit}.rf-pricing label{display:block;margin:8px 0}.rf-pricing input[type=number]{width:125px}.rf-pricing select{max-width:100%}.rf-pricing input[type=checkbox]{width:auto}.rf-pricing table{width:100%;border-collapse:collapse}.rf-pricing td,.rf-pricing th{padding:9px;text-align:left;border-bottom:1px solid #ccd9df}.rf-pricing small{display:block;color:#526875}.rf-pricing fieldset{margin:12px 0;border:1px solid #abbfc9}.rf-price-scroll{overflow:auto}.rf-pricing summary{cursor:pointer;padding:10px}
+.rf-pricing{grid-column:1/-1;padding:24px;margin:20px 0;background:var(--card);color:var(--ink);border:1px solid var(--muted);border-radius:16px}.rf-price-settings{display:flex;flex-wrap:wrap;gap:14px;align-items:end}.rf-pricing input,.rf-pricing select,.rf-pricing button{background:var(--bg);color:var(--ink);border:1px solid var(--muted);border-radius:5px;padding:8px;font:inherit}.rf-pricing label{display:block;margin:8px 0}.rf-pricing input[type=number]{width:125px}.rf-pricing select{max-width:100%}.rf-pricing input[type=checkbox]{width:auto}.rf-pricing table{width:100%;border-collapse:collapse}.rf-pricing td,.rf-pricing th{padding:9px;text-align:left;border-bottom:1px solid var(--line)}.rf-pricing small{display:block;color:var(--muted)}.rf-pricing fieldset{margin:12px 0;border:1px solid var(--muted)}.rf-price-scroll{overflow:auto}.rf-pricing summary{cursor:pointer;padding:10px}
 
-.rf-price-dialog{color:#193844;background:white;border:1px solid #829da9;border-radius:12px;padding:24px;max-width:480px}.rf-price-dialog label{display:grid;gap:5px;margin:12px 0}.rf-price-dialog input,.rf-price-dialog button{color:#193844;background:#f5f9fa;padding:9px;border:1px solid #829da9;font:inherit}.rf-price-dialog::backdrop{background:#102c3b99}
+.rf-price-dialog{color:var(--ink);background:var(--card);border:1px solid var(--muted);border-radius:12px;padding:24px;max-width:480px}.rf-price-dialog label{display:grid;gap:5px;margin:12px 0}.rf-price-dialog input,.rf-price-dialog button{color:var(--ink);background:var(--bg);padding:9px;border:1px solid var(--muted);font:inherit}.rf-price-dialog::backdrop{background:#102c3b99}
 
 .rf-facade-heading{display:flex;gap:12px;align-items:center;margin:24px 0 12px}.rf-facade-heading select{font-size:22px;font-weight:600;flex:1}.rf-pricing details[data-price-block]{border:1px solid #b7c9d1;border-radius:10px;margin:12px 0;padding:8px 14px}.rf-pricing details[data-price-block]>summary{font-size:20px;font-weight:600}.rf-price-selectors{display:flex;flex-wrap:wrap;gap:16px}.rf-price-selectors label{flex:1 1 240px}.rf-price-selectors select{display:block;width:100%}
 
@@ -65,6 +65,8 @@ main>.desktop-client-meta>label{text-align:center}main>.desktop-client-meta inpu
 main>.intro,main>.desktop-client-meta,.settings,.preview-card,.summary,.desktop-components,.rf-mirror-mounts,.rf-pricing,.rf-settings-panel,.rf-pricing details[data-price-block],.rf-pricing fieldset,dialog{border:2px solid var(--muted)}
 .settings>section{border:2px solid var(--muted);border-radius:10px;margin:10px;padding:18px}
 .preview-card>.project-bar{border-bottom:2px solid var(--muted)}
-.rf-pricing,.rf-price-dialog{border-color:#6c7e89}
+.rf-pricing,.rf-price-dialog{border-color:var(--muted)}
 .profile-info{border:1px solid var(--muted)}
 body main>.intro{border:2px solid var(--muted)}body .preview-card>.project-bar{border-bottom:2px solid var(--muted)}
+
+.rf-pricing button:hover,.rf-price-dialog button:hover{border-color:var(--blue)}.rf-pricing input[type=checkbox]{accent-color:var(--blue)}:root[data-theme="dark"] .rf-pricing input[aria-invalid="true"]{background:#3a2028;color:var(--ink);border-color:#ff8c9a}
