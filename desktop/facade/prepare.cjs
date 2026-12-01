@@ -32,3 +32,6 @@ fs.copyFileSync(path.join(__dirname,'reports.mjs'),path.join(dest,'desktop-repor
 console.log('Prepared offline bundle from shared source');
 
 const advicePath=path.join(dest,'hinge-advice.mjs');fs.writeFileSync(advicePath,fs.readFileSync(advicePath,'utf8').replace('../../src/themes/alfa-glass-home-2026/agm-aluminium-configurator/hinge-recommendation.mjs','./hinge-recommendation.mjs'));
+
+fs.copyFileSync(path.join(__dirname,'cozy-scenes.js'),path.join(dest,'cozy-scenes.js'));
+fs.appendFileSync(app,"\nconst {installCozyScenes}=await import('./cozy-scenes.js');installCozyScenes({renderer,scene,reflectionGroup:coatingLights,selectScene,light,fill});\n");
