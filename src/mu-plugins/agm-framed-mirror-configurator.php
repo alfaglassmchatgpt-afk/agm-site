@@ -12,6 +12,7 @@ function agm_home_product_miniature($kind) {
 }
 
 function agm_framed_mirror_home_link($html) {
+    $html = preg_replace('~<p class="hero-intro">Индивидуальные решения для профессионалов<br class="desktop-break"\s*/?>\s*и частных клиентов\. От вашей идеи — до готового изделия\.</p>~u', '', $html, 1);
     if (strpos($html, 'class="agm-mirror-configurator-link"') !== false) return $html;
     $html = preg_replace_callback('~(<a\b[^>]*>)(Заказать стекло или зеркало|3D конфигуратор фасадов)\s*<svg\b[^>]*>[\s\S]*?</svg>\s*</a>~u', function ($m) {
         return $m[1].'<span class="agm-product-link-label">'.$m[2].'</span>'.agm_home_product_miniature($m[2] === 'Заказать стекло или зеркало' ? 'glass' : 'facade').'</a>';
