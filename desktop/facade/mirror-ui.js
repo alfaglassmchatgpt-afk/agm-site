@@ -2,7 +2,7 @@ import {workspaceMode,switchWorkspace} from './workspace-mode.mjs';
 import {hangerNote} from './mirror-mode.mjs';
 export function installMirrorUI({project,state,update,catalogue}){
  const mode=workspaceMode(localStorage),mirror=mode==='framed-mirror';
- const label=document.createElement('label');label.className='rf-workspace-selector';label.textContent='Режим расчёта ';
+ const label=document.createElement('label');label.className='rf-workspace-selector';label.textContent='СЧИТАЕМ: ';
  const select=document.createElement('select');select.id='rf-workspace-mode';
  for(const [value,text] of [['facades','Фасады'],['framed-mirror','Зеркала в раме']]){const o=new Option(text,value);select.add(o);}select.value=mode;label.append(select);
  document.querySelector('.desktop-client-meta').before(label);
