@@ -5,7 +5,7 @@ defined('ABSPATH') || exit;
 function agm_framed_mirror_home_link($html) {
     if (strpos($html, 'class="agm-mirror-configurator-link"') !== false) return $html;
     return preg_replace_callback('~(<a\b[^>]*href="[^"]*agm-aluminium-configurator/index\.html[^"<]*"[^>]*>\s*3D конфигуратор фасадов[\s\S]*?</a>)~u', function ($m) {
-        return $m[1].'<a class="agm-mirror-configurator-link" href="/konfigurator-zerkal/">Конфигуратор зеркал в раме ↗</a><style>.hero-buttons .agm-mirror-configurator-link{display:block;grid-column:1/-1;text-align:center;font-size:14px;line-height:1.4;padding:6px 0;color:inherit;text-decoration:underline;text-underline-offset:4px}</style>';
+        return $m[1].'<a class="agm-mirror-configurator-link" href="/konfigurator-zerkal/">Конфигуратор зеркал в раме ↗</a><style>.hero-buttons{width:100%;max-width:360px!important;gap:8px!important;align-items:stretch}.hero-buttons .button,.hero-buttons .agm-mirror-configurator-link{display:flex!important;align-items:center;justify-content:center;box-sizing:border-box;width:100%!important;min-width:0!important;height:44px!important;min-height:44px!important;padding:8px 14px!important;font-size:14px;line-height:1.2;text-align:center;margin:0!important}.hero-buttons .agm-mirror-configurator-link{grid-column:1/-1;background:#176b70;color:#fff;border:1px solid #176b70;border-radius:10px;font-weight:600;text-decoration:none;transition:background .2s,border-color .2s}.hero-buttons .agm-mirror-configurator-link:hover{background:#12575b;border-color:#12575b;color:#fff}.hero-buttons .agm-mirror-configurator-link:focus-visible{outline:3px solid #67d1db;outline-offset:3px}</style>';
     }, $html, 1);
 }
 
