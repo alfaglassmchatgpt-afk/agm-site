@@ -27,3 +27,5 @@ main>.intro>div>p:last-child{line-height:1.6;margin:0}
 main>.intro .catalog{display:inline-flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:7px 14px;margin:0;padding:10px 16px;background:var(--bg);font-size:12px}
 main>.intro .catalog small{margin:0}
 @media(max-width:760px){main>.intro{padding:24px 16px;gap:16px}main>.intro .eyebrow{font-size:9px;letter-spacing:1.7px}main>.intro .catalog{flex-direction:column}main>.intro h1{letter-spacing:-.6px}}
+
+.hinge-advice{display:grid;gap:10px;margin:12px 0}.hinge-advice .hinge-advice-toggle{display:flex;align-items:center;gap:8px}.hinge-advice input[type=checkbox]{width:auto;margin:0}.hinge-advice .hint{margin:0;line-height:1.5}

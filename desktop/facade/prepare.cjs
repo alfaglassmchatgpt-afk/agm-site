@@ -30,3 +30,5 @@ const mirrorPath=path.join(dest,'mirror-mode.mjs');fs.writeFileSync(mirrorPath,f
 fs.copyFileSync(path.join(root,'.local/modus-mz/fasadnye-profili.pdf'),path.join(out,'modus.pdf'));
 fs.copyFileSync(path.join(__dirname,'reports.mjs'),path.join(dest,'desktop-reports.mjs'));
 console.log('Prepared offline bundle from shared source');
+
+const advicePath=path.join(dest,'hinge-advice.mjs');fs.writeFileSync(advicePath,fs.readFileSync(advicePath,'utf8').replace('../../src/themes/alfa-glass-home-2026/agm-aluminium-configurator/hinge-recommendation.mjs','./hinge-recommendation.mjs'));

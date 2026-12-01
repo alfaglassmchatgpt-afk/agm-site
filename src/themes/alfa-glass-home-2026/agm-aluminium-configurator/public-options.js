@@ -1,3 +1,4 @@
+import {hingeAdvice,applyHingeAdvice} from './hinge-recommendation.mjs?v=20261201';
 // Service identities from the owner's nomenclature; rates stay in the private price data.
 export const drillingTypes=[
  ['cup35','Присадка Ø35 мм для широкого алюминиевого профиля'],
@@ -33,6 +34,12 @@ export function installPublicHardware({state:s,allowed,change}){
  const panel=document.createElement('section');panel.innerHTML='<h2>Петли</h2><label>Комплектация<select id="supplied-hinge"></select></label><label>Количество петель<input id="supplied-hinge-count" type="number" min="0" max="100" step="1" value="0"></label><p class="hint">Совместимость петель и присадки подтвердим при согласовании заказа.</p>';section.after(panel);
  const supply=panel.querySelector('select'),qty=panel.querySelector('input');
  supply.innerHTML='<option value="none">Без петель</option>'+suppliedHinges.map(t=>'<option value="'+t.id+'">'+t.name+'</option>').join('');
+ const advice=document.createElement('div');advice.className='hinge-advice';advice.innerHTML='<label class="hinge-advice-toggle"><input id="hinge-auto" type="checkbox"> Рекомендовать количество петель</label><label>Полная масса фасада, кг (если известна)<input id="hinge-weight" type="number" min="0" step="0.1"></label><p class="hint" id="hinge-advice-text" role="status"></p>';
+ document.querySelector('#count').closest('label').parentElement.after(advice);
+ const auto=advice.querySelector('#hinge-auto'),weight=advice.querySelector('#hinge-weight');
+ auto.onchange=()=>{s.hingeCountManual=!auto.checked;change();};
+ weight.onchange=()=>{s.hingeFullWeight=Math.max(0,Number(weight.value)||0);change();};
+ document.querySelector('#count').addEventListener('change',()=>{s.hingeCountManual=true;},true);
  const mapping=t=>t==='mf20'?'mf20':t==='cup35'?'cup':t==='blum'?(allowed().includes('blum')?'blum':'custom'):t==='none'?'none':'custom';
  function render(){
   const opts=allowed(),types=drillingTypes.filter(t=>t.id!=='suspension'&&opts.includes(mapping(t.id)));
@@ -40,10 +47,12 @@ export function installPublicHardware({state:s,allowed,change}){
   if(s.drillingType&&!types.some(t=>t.id===s.drillingType)&&!['none','custom','auto'].includes(s.drillingType))s.drillingType='auto';
   select.value=s.hinge==='none'?'none':s.drillingType||'auto';
   document.querySelector('#custom-hinge-wrap').hidden=s.hinge!=='custom'||(s.drillingType&&s.drillingType!=='custom'&&s.drillingType!=='auto');
+  auto.checked=!s.hingeCountManual;if(document.activeElement!==weight)weight.value=s.hingeFullWeight||'';advice.querySelector('#hinge-advice-text').textContent=hingeAdvice(s,s.drillingType||'auto').text;
   supply.value=s.suppliedHinge||'none';qty.value=s.suppliedHingeCount||0;qty.disabled=supply.value==='none';
  }
  select.onchange=()=>{const t=select.value;if(t==='auto')return;s.drillingType=t;s.hinge=mapping(t);s.customHinge=drillingTypes.find(x=>x.id===t)?.name||'';if(t==='none')s.hinges=[];else if(!s.hinges.length)s.hinges=[100,s.h-100];change();};
  supply.onchange=()=>{s.suppliedHinge=supply.value;s.suppliedHingeCount=supply.value==='none'?0:s.suppliedHingeCount||s.hinges.length||2;change();};
  qty.onchange=()=>{const n=Number(qty.value);if(!Number.isInteger(n)||n<1||n>100){qty.value=s.suppliedHingeCount||2;return;}s.suppliedHingeCount=n;change();};
+ render.beforeUpdate=()=>{const changed=applyHingeAdvice(s,s.drillingType||'auto');if(changed&&s.suppliedHinge&&s.suppliedHinge!=='none')s.suppliedHingeCount=s.hinges.length;return changed;};
  return render;
 }
