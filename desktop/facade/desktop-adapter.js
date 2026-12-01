@@ -10,7 +10,7 @@ export async function installDesktop({project,state,activate,update,validate,fac
  const extras={sealColor:state.productKind==='framed-mirror'?'Прозрачный':'Уточнить',sealExtra:0,extraWork:''};Object.assign(project.defaults,extras);for(const item of project.items)item.config={...extras,...item.config};Object.assign(state,project.current().config);
  document.addEventListener('click',e=>{const a=e.target.closest('a');if(a){e.preventDefault();if(/modus|pdf/i.test(a.href))window.alfaDesktop.catalog();}});
  const api=window.alfaDesktop,$=s=>document.querySelector(s),status=t=>$('#desktop-status').textContent=t;
- const metadata=document.createElement('div');metadata.className='desktop-client-meta';metadata.innerHTML='<label>Заказ / клиент<input id="desktop-customer" maxlength="180"></label><label>Комментарий к проекту<input id="desktop-comment" maxlength="1000"></label>';
+ const metadata=document.createElement('div');metadata.className='desktop-client-meta';metadata.innerHTML='<label>Имя/Заказчик<input id="desktop-customer" maxlength="180"></label><label>Моб. тел<input id="desktop-phone" type="tel" maxlength="40"></label><label>Источник заказа<input id="desktop-source" maxlength="180"></label><label>Дата заказа<input id="desktop-order-date" type="date" readonly></label><details class="desktop-meta-comment"><summary>Комментарий к проекту</summary><label>Комментарий<input id="desktop-comment" maxlength="1000"></label></details>';
  const intro=$('main>.intro');intro.after(metadata);
  const header=$('body>header');header.classList.add('desktop-intro-header');
  const title=intro.querySelector('h1');title.textContent='Конфигуратор фасадов';
@@ -18,8 +18,11 @@ export async function installDesktop({project,state,activate,update,validate,fac
  brand.querySelector('small')?.remove();pill.textContent='Рабочее место менеджера';
  header.replaceChildren(brand,title,pill,theme);intro.replaceChildren(header);
  $('#desktop-catalog')?.remove();document.querySelectorAll('a[href*="fasadnye-profili"]').forEach(a=>a.remove());
- let meta=JSON.parse(localStorage.getItem('alfa-desktop-meta')||'{}');$('#desktop-customer').value=meta.customer||'';$('#desktop-comment').value=meta.comment||'';
- metadata.oninput=()=>{meta={customer:$('#desktop-customer').value,comment:$('#desktop-comment').value};localStorage.setItem('alfa-desktop-meta',JSON.stringify(meta));};
+ let meta=JSON.parse(localStorage.getItem('alfa-desktop-meta')||'{}');
+ const today=new Date();meta.orderDate=meta.orderDate||[today.getFullYear(),String(today.getMonth()+1).padStart(2,'0'),String(today.getDate()).padStart(2,'0')].join('-');
+ for(const [id,key] of [['customer','customer'],['phone','phone'],['source','source'],['order-date','orderDate'],['comment','comment']])$('#desktop-'+id).value=meta[key]||'';
+ localStorage.setItem('alfa-desktop-meta',JSON.stringify(meta));
+ metadata.oninput=()=>{meta={...meta,customer:$('#desktop-customer').value,phone:$('#desktop-phone').value,source:$('#desktop-source').value,comment:$('#desktop-comment').value};localStorage.setItem('alfa-desktop-meta',JSON.stringify(meta));};
  const components=document.createElement('section');components.className='desktop-components';components.innerHTML='<h2>Уплотнитель</h2><label>Цвет уплотнителя<select id="seal-color"><option>Уточнить</option><option>Чёрный</option><option>Серый</option><option>Прозрачный</option></select></label>';
  $('aside').append(components);
  document.addEventListener('rf-facade-activated',()=>sync());
@@ -42,7 +45,7 @@ export async function installDesktop({project,state,activate,update,validate,fac
  const startOver=()=>{if(!confirm('Начать сначала? Все фасады, имена, связи и настройки текущего расчёта будут сброшены. Курс и дата покупки в текущей сессии сохранятся. Сохранённые файлы проектов и прайсы останутся.'))return;for(const key of Object.keys(localStorage))if(key.startsWith('agm-quote-v1:')||['agm-facade-editor-v1','alfa-desktop-meta','rf-pricing','rf-layout-numbers','rf-layout-links'].includes(key))localStorage.removeItem(key);location.reload();};
  reset.title='Вернуть весь конфигуратор в стартовое состояние';reset.onclick=startOver;
 
- const payload=()=>({format:'alfaglass-facade-project',schemaVersion:1,appVersion:'0.1.42',catalogRevision:'MODUS-63-72',pricing:pricing.snapshot(),meta,items:structuredClone(project.items),activeId:project.activeId,nextId:project.nextId});
+ const payload=()=>({format:'alfaglass-facade-project',schemaVersion:1,appVersion:'0.1.43',catalogRevision:'MODUS-63-72',pricing:pricing.snapshot(),meta,items:structuredClone(project.items),activeId:project.activeId,nextId:project.nextId});
  async function run(fn){try{status('');await fn();}catch(e){status(e.message);}}
  $('#desktop-save').onclick=()=>run(async()=>{project.update(state);const r=await api.save(payload());status(r?'Проект сохранён: '+r:'Сохранение отменено.');});
  $('#export').onclick=$('#desktop-save').onclick;
@@ -51,5 +54,5 @@ export async function installDesktop({project,state,activate,update,validate,fac
  async function report(kind){project.update(state);const errors=project.items.flatMap(i=>validate(i.config).errors.map(e=>i.name+': '+e));if(errors.length)throw Error(errors.join('\n'));await api.report(payload(),kind);status('Документ открыт. Доступны печать и сохранение PDF.');}
  $('#desktop-client').onclick=()=>run(()=>report('client'));$('#desktop-production').onclick=()=>run(()=>report('production'));$('#send-project').onclick=$('#desktop-client').onclick;
  $('#desktop-update').onclick=()=>api.updates();
- status('Офлайн-версия 0.1.42 · проекты сохраняются на вашем компьютере · расчёт по локальным прайсам');
+ status('Офлайн-версия 0.1.43 · проекты сохраняются на вашем компьютере · расчёт по локальным прайсам');
 }
