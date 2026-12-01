@@ -60,3 +60,11 @@ main>.desktop-meta-comment{margin:0 0 12px;font-size:12px}main>.desktop-meta-com
 main>.desktop-client-meta .rf-rate-heading label{flex:0 0 auto;width:auto}
 
 main>.desktop-client-meta>label{text-align:center}main>.desktop-client-meta input{text-align:left}.rf-rate-heading{justify-content:center;position:relative}main>.desktop-client-meta .rf-rate-heading a{position:absolute;right:0;margin:0}
+
+/* Consistent high-contrast block outlines; form error/focus states stay distinct. */
+main>.intro,main>.desktop-client-meta,.settings,.preview-card,.summary,.desktop-components,.rf-mirror-mounts,.rf-pricing,.rf-settings-panel,.rf-pricing details[data-price-block],.rf-pricing fieldset,dialog{border:2px solid var(--muted)}
+.settings>section{border:2px solid var(--muted);border-radius:10px;margin:10px;padding:18px}
+.preview-card>.project-bar{border-bottom:2px solid var(--muted)}
+.rf-pricing,.rf-price-dialog{border-color:#6c7e89}
+.profile-info{border:1px solid var(--muted)}
+body main>.intro{border:2px solid var(--muted)}body .preview-card>.project-bar{border-bottom:2px solid var(--muted)}
