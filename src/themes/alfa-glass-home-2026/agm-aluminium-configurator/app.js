@@ -2,7 +2,7 @@ import {isMirrorConfig as publicMirror,mirrorDefaults as publicMirrorDefaults,mi
 import {installMirrorUI,refreshMirrorUI} from './mirror-public.js';
 const publicMirrorMode=!window.alfaDesktop&&(location.pathname==='/konfigurator-zerkal/'||new URLSearchParams(location.search).get('mode')==='framed-mirror');
 import {gripBounds,gripPosition} from './grip-position.js';
-import {retiredFillings,installPublicHardware} from './public-options.js?v=20261201-hinges';
+import {retiredFillings,installPublicHardware} from './public-options.js?v=20261201-selection';
 import {placements,bounds,badge,installLayout,facadeNumber,drawLinks} from './layout-ui.js?v=20261125-controls-final';
 import {connectFacadeQuote,facadeEntry} from './quote.js?v=20261130-mirrors';
 import * as T from 'three';
