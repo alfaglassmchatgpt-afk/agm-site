@@ -1,5 +1,5 @@
 // Archive each workspace before switching; write the archive first so failure cannot destroy it.
-const common=['agm-facade-editor-v1','alfa-desktop-meta','rf-pricing','rf-layout-numbers','rf-layout-links'];
+const common=['rf-mirror-order','agm-facade-editor-v1','alfa-desktop-meta','rf-pricing','rf-layout-numbers','rf-layout-links'];
 const activeKey='rf-workspace-mode';
 const allowed=new Set(['facades','framed-mirror']);
 export function workspaceMode(storage){const mode=storage.getItem(activeKey);return allowed.has(mode)?mode:'facades';}

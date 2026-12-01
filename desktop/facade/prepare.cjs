@@ -35,3 +35,5 @@ const advicePath=path.join(dest,'hinge-advice.mjs');fs.writeFileSync(advicePath,
 
 fs.copyFileSync(path.join(__dirname,'cozy-scenes.js'),path.join(dest,'cozy-scenes.js'));
 fs.appendFileSync(app,"\nconst {installCozyScenes}=await import('./cozy-scenes.js');installCozyScenes({renderer,scene,reflectionGroup:coatingLights,selectScene,light,fill});\n");
+
+fs.copyFileSync(path.join(__dirname,'mirror-order.js'),path.join(dest,'mirror-order.js'));
