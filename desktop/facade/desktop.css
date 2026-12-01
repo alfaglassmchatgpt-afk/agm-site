@@ -33,3 +33,5 @@ main>.desktop-client-meta{display:grid;grid-template-columns:minmax(160px,1fr) m
 .rf-workspace-selector{display:flex;align-items:center;gap:12px;margin:16px 0}.rf-workspace-selector select{max-width:280px}.rf-mirror-mode #profile-series,.rf-mirror-mode #handle-wrap,.rf-mirror-mode #mf-handles-wrap{display:none!important}
 
 .rf-mirror-mode #glass-categories>[hidden]{display:none!important}
+
+.rf-hinge-advice-box{display:grid;gap:10px;margin:12px 0}.rf-hinge-advice-box label:first-child{display:flex;align-items:center;gap:8px}.rf-hinge-advice-box input[type=checkbox]{width:auto;margin:0}.rf-hinge-advice-box small{display:block;line-height:1.5}

@@ -1,0 +1,12 @@
+import assert from 'node:assert/strict';
+import {hingeAdvice,applyHingeAdvice} from './hinge-advice.mjs';
+const base={w:600,h:750,hinge:'cup',hinges:[100,650]};
+for(const [h,count] of [[750,2],[751,3],[1500,3],[1501,4],[2100,4],[2101,5],[2500,5]])assert.equal(hingeAdvice({...base,h}).count,count);
+for(const [hingeFullWeight,count] of [[6,2],[6.1,3],[12,3],[12.1,4],[17,4],[17.1,5],[22,5]])assert.equal(hingeAdvice({...base,hingeFullWeight}).count,count);
+for(const extra of [{w:601},{h:2501},{hingeFullWeight:23},{productKind:'framed-mirror'},{hinges:[]}])assert.equal(hingeAdvice({...base,...extra}).count,null);
+for(const type of ['aero','salice','secret','aventos','suspension','none'])assert.equal(hingeAdvice(base,type).count,null);
+assert.equal(hingeAdvice({...base,hinge:'mf20',h:2000}).count,2);
+const c={...base,h:2000};assert(applyHingeAdvice(c,'blum'));assert.equal(c.hinges.length,4);assert.deepEqual(c.hinges,[100,700,1300,1900]);
+c.hingeCountManual=true;c.h=2300;assert.equal(applyHingeAdvice(c,'blum'),false);assert.equal(c.hinges.length,4);
+assert.equal(hingeAdvice({...base,hinge:'custom'}).count,null);
+console.log('PASS hinge advice boundaries, mass, exclusions, positions, manual mode');

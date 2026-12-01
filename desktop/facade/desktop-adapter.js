@@ -1,3 +1,4 @@
+import {applyHingeAdvice,hingeAdvice} from './hinge-advice.mjs';
 import {installMirrorUI} from './mirror-ui.js';
 import {switchWorkspace} from './workspace-mode.mjs';
 import {drillingTypes} from './drilling.mjs';
@@ -26,13 +27,22 @@ export async function installDesktop({project,state,activate,update,validate,fac
  components.oninput=()=>{Object.assign(state,{sealColor:$('#seal-color').value});update();};
  $('#facade-select').addEventListener('change',sync);for(const id of ['add-new','add-copy','add-mirror','remove-facade','undo-remove'])$('#'+id).addEventListener('click',sync);sync();
  const oldPricing=JSON.parse(localStorage.getItem('rf-pricing')||'null'),oldChoices=oldPricing?.choices||{};for(const item of project.items){if(item.config.gripAt==null&&Number.isInteger(oldChoices[item.id]?.gripAt))item.config.gripAt=oldChoices[item.id].gripAt;if(oldChoices[item.id])delete oldChoices[item.id].gripAt;}if(oldPricing)localStorage.setItem('rf-pricing',JSON.stringify(oldPricing));Object.assign(state,project.current().config);controls();update();
- const pricing=await installPricing(project,type=>{if(type==='auto')return;if(type==='none'){state.hinge='none';state.hinges=[];}else{if(!state.hinges.length)state.hinges=[100,state.h-100];const desired=type==='mf20'?'mf20':type==='cup35'?'cup':type==='blum'?'blum':'custom';state.hinge=hingeOptions(state).includes(desired)?desired:'custom';state.customHinge=drillingTypes.find(x=>x.id===type)?.name||'';}controls();update();});$('#desktop-pricing').onclick=()=>pricing.show?.();
+ let drilling='auto';
+ const adviceBox=document.createElement('div');adviceBox.className='rf-hinge-advice-box';adviceBox.innerHTML='<label><input id="rf-hinge-auto" type="checkbox"> Рекомендовать количество петель</label><label>Полная масса фасада, кг (если известна)<input id="rf-hinge-weight" type="number" min="0" step="0.1"></label><small id="rf-hinge-advice" role="status"></small>';$('#count').closest('label').parentElement.after(adviceBox);
+ function adviceSync(){drilling=state.hingeAdviceDrilling||'auto';adviceBox.hidden=state.productKind==='framed-mirror';$('#rf-hinge-auto').checked=!state.hingeCountManual;if(document.activeElement!==$('#rf-hinge-weight'))$('#rf-hinge-weight').value=state.hingeFullWeight||'';$('#rf-hinge-advice').textContent=hingeAdvice(state,drilling).text;}
+ document.addEventListener('rf-before-update',()=>{drilling=state.hingeAdviceDrilling||'auto';if(applyHingeAdvice(state,drilling))controls();adviceSync();});
+ $('#count').addEventListener('change',()=>{state.hingeCountManual=true;},true);
+ $('#rf-hinge-auto').onchange=e=>{state.hingeCountManual=!e.target.checked;update();};
+ $('#rf-hinge-weight').onchange=e=>{state.hingeFullWeight=Math.max(0,Number(e.target.value)||0);update();};
+ document.addEventListener('rf-facade-activated',adviceSync);
+ const pricing=await installPricing(project,type=>{state.hingeAdviceDrilling=type;if(type==='auto'){update();return;}if(type==='none'){state.hinge='none';state.hinges=[];}else{if(!state.hinges.length)state.hinges=[100,state.h-100];const desired=type==='mf20'?'mf20':type==='cup35'?'cup':type==='blum'?'blum':'custom';state.hinge=hingeOptions(state).includes(desired)?desired:'custom';state.customHinge=drillingTypes.find(x=>x.id===type)?.name||'';}controls();update();});$('#desktop-pricing').onclick=()=>pricing.show?.();
+ adviceSync();
  installMirrorUI({project,state,update,catalogue});
  const reset=document.createElement('button');reset.id='desktop-reset-facade';reset.type='button';reset.textContent='Начать сначала';reset.title='Сбросить настройки и имя выбранного фасада';$('#add-facade').before(reset);
  const startOver=()=>{if(!confirm('Начать сначала? Все фасады, имена, связи и настройки текущего расчёта будут сброшены. Курс и дата покупки в текущей сессии сохранятся. Сохранённые файлы проектов и прайсы останутся.'))return;for(const key of Object.keys(localStorage))if(key.startsWith('agm-quote-v1:')||['agm-facade-editor-v1','alfa-desktop-meta','rf-pricing','rf-layout-numbers','rf-layout-links'].includes(key))localStorage.removeItem(key);location.reload();};
  reset.title='Вернуть весь конфигуратор в стартовое состояние';reset.onclick=startOver;
 
- const payload=()=>({format:'alfaglass-facade-project',schemaVersion:1,appVersion:'0.1.40',catalogRevision:'MODUS-63-72',pricing:pricing.snapshot(),meta,items:structuredClone(project.items),activeId:project.activeId,nextId:project.nextId});
+ const payload=()=>({format:'alfaglass-facade-project',schemaVersion:1,appVersion:'0.1.41',catalogRevision:'MODUS-63-72',pricing:pricing.snapshot(),meta,items:structuredClone(project.items),activeId:project.activeId,nextId:project.nextId});
  async function run(fn){try{status('');await fn();}catch(e){status(e.message);}}
  $('#desktop-save').onclick=()=>run(async()=>{project.update(state);const r=await api.save(payload());status(r?'Проект сохранён: '+r:'Сохранение отменено.');});
  $('#export').onclick=$('#desktop-save').onclick;
@@ -41,5 +51,5 @@ export async function installDesktop({project,state,activate,update,validate,fac
  async function report(kind){project.update(state);const errors=project.items.flatMap(i=>validate(i.config).errors.map(e=>i.name+': '+e));if(errors.length)throw Error(errors.join('\n'));await api.report(payload(),kind);status('Документ открыт. Доступны печать и сохранение PDF.');}
  $('#desktop-client').onclick=()=>run(()=>report('client'));$('#desktop-production').onclick=()=>run(()=>report('production'));$('#send-project').onclick=$('#desktop-client').onclick;
  $('#desktop-update').onclick=()=>api.updates();
- status('Офлайн-версия 0.1.40 · проекты сохраняются на вашем компьютере · расчёт по локальным прайсам');
+ status('Офлайн-версия 0.1.41 · проекты сохраняются на вашем компьютере · расчёт по локальным прайсам');
 }

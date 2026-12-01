@@ -63,6 +63,7 @@ document.querySelector('#rf-drilling-type').innerHTML='<option value="auto">По
   for(const i of project.items){const c=choices[i.id]=isMirrorConfig(i.config)?mirrorChoices(choices[i.id]):choices[i.id]||{};delete c.glass;
    if(c.glassFor!==undefined&&c.glassFor!==i.config.glass){delete c.glass;for(const name of ['glass','film','cutting','edge','bond'])delete overrides[i.id+':'+name];}
    if(c.hingeFor!==undefined&&c.hingeFor!==i.config.hinge){delete c.specialDrilling;delete overrides[i.id+':drilling'];}
+   if(!isMirrorConfig(i.config)&&c.adviceCount!==i.config.hinges.length){if(c.adviceCount!==undefined){c.drillingQuantity=i.config.hinges.length;if(!i.config.hingeCountManual&&c.hinge&&c.hinge!=='none')c.hingeQuantity=i.config.hinges.length;}c.adviceCount=i.config.hinges.length;}
    c.glassFor=i.config.glass;c.hingeFor=i.config.hinge;
   }
   syncLinkedFillings(project.items,choices,overrides);sideControls();
