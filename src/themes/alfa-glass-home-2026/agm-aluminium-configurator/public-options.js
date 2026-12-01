@@ -35,7 +35,7 @@ export function installPublicHardware({state:s,allowed,change}){
  supply.innerHTML='<option value="none">Без петель</option>'+suppliedHinges.map(t=>'<option value="'+t.id+'">'+t.name+'</option>').join('');
  const mapping=t=>t==='mf20'?'mf20':t==='cup35'?'cup':t==='blum'?(allowed().includes('blum')?'blum':'custom'):t==='none'?'none':'custom';
  function render(){
-  const opts=allowed(),types=drillingTypes.filter(t=>opts.includes(mapping(t.id)));
+  const opts=allowed(),types=drillingTypes.filter(t=>t.id!=='suspension'&&opts.includes(mapping(t.id)));
   select.innerHTML='<option value="auto" disabled>По выбранной модели петли</option><option value="none">Без присадок</option>'+types.map(t=>'<option value="'+t.id+'">'+t.name+'</option>').join('')+(opts.includes('custom')?'<option value="custom">Другая петля — указать модель</option>':'');
   if(s.drillingType&&!types.some(t=>t.id===s.drillingType)&&!['none','custom','auto'].includes(s.drillingType))s.drillingType='auto';
   select.value=s.hinge==='none'?'none':s.drillingType||'auto';

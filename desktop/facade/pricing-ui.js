@@ -37,7 +37,7 @@ export async function installPricing(project,onMachining){
  edgeControl.hidden=item.config.glass==='none';const edge=edgeType(c.edge);
  edgeSelect.innerHTML=(edge===null?'<option value="" disabled>Выберите обработку</option>':'')+edgeTypes.map(t=>'<option value="'+t.id+'">'+t.name+'</option>').join('');edgeSelect.value=edge??'';
  edgeControl.querySelector('small').textContent=edge===null?'Ранее выбрана другая обработка. Выберите один из четырёх вариантов.':'';
-document.querySelector('#rf-drilling-type').innerHTML='<option value="auto">По сохранённой конфигурации</option><option value="none">Без присадок</option>'+drillingTypes.map(t=>'<option value="'+t.id+'">'+esc(t.name)+'</option>').join('');document.querySelector('#rf-drilling-type').value=c.drillingType||(item.config.hinges.length?'auto':'none');
+document.querySelector('#rf-drilling-type').innerHTML='<option value="auto">По сохранённой конфигурации</option><option value="none">Без присадок</option>'+drillingTypes.filter(t=>t.id!=='suspension').map(t=>'<option value="'+t.id+'">'+esc(t.name)+'</option>').join('');document.querySelector('#rf-drilling-type').value=c.drillingType||(item.config.hinges.length?'auto':'none');
  const auto=item.config.hinge==='mf20'?'hinge-7':item.config.hinge==='mzf'?'hinge-23':item.config.hinges.length?'':'none';const chosen=c.hinge??auto;
  document.querySelector('#rf-hinge-product').innerHTML=options([{id:'none',name:'Без петель'},...catalog.items.filter(x=>x.id.startsWith('hinge-')&&/^Петл|^SALICE|^Blum.*петл/i.test(x.name))],chosen);
  document.querySelector('#rf-hinge-quantity').value=chosen==='none'?0:c.hingeQuantity??item.config.hinges.length;document.querySelector('#rf-hinge-quantity').disabled=chosen==='none';}
