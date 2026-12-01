@@ -48,7 +48,7 @@ export async function installDesktop({project,state,activate,update,validate,fac
  reset.title='Вернуть весь конфигуратор в стартовое состояние';reset.onclick=startOver;
 
  const mirrorOrder=installMirrorOrder({project,state,activate,update,validate,pricing});
- const payload=()=>({format:'alfaglass-facade-project',schemaVersion:1,appVersion:'0.1.53',catalogRevision:'MODUS-63-72',pricing:pricing.snapshot(),mirrorOrder:mirrorOrder?.snapshot(),meta,items:structuredClone(project.items),activeId:project.activeId,nextId:project.nextId});
+ const payload=()=>({format:'alfaglass-facade-project',schemaVersion:1,appVersion:'0.1.54',catalogRevision:'MODUS-63-72',pricing:pricing.snapshot(),mirrorOrder:mirrorOrder?.snapshot(),meta,items:structuredClone(project.items),activeId:project.activeId,nextId:project.nextId});
  async function run(fn){try{status('');await fn();}catch(e){status(e.message);}}
  $('#desktop-save').onclick=()=>run(async()=>{project.update(state);const r=await api.save(payload());status(r?'Проект сохранён: '+r:'Сохранение отменено.');});
  $('#export').onclick=$('#desktop-save').onclick;
@@ -57,5 +57,5 @@ export async function installDesktop({project,state,activate,update,validate,fac
  async function report(kind){if(mirrorOrder){await api.report(mirrorOrder.report(payload()),kind);status('Документ по сохранённым зеркалам открыт.');return;}project.update(state);const errors=project.items.flatMap(i=>validate(i.config).errors.map(e=>i.name+': '+e));if(errors.length)throw Error(errors.join('\n'));await api.report(payload(),kind);status('Документ открыт. Доступны печать и сохранение PDF.');}
  $('#desktop-client').onclick=()=>run(()=>report('client'));$('#desktop-production').onclick=()=>run(()=>report('production'));$('#send-project').onclick=$('#desktop-client').onclick;
  $('#desktop-update').onclick=()=>api.updates();
- status('Офлайн-версия 0.1.53 · проекты сохраняются на вашем компьютере · расчёт по локальным прайсам');
+ status('Офлайн-версия 0.1.54 · проекты сохраняются на вашем компьютере · расчёт по локальным прайсам');
 }
