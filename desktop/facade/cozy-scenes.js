@@ -1,6 +1,8 @@
 import * as T from './vendor/three.module.js';
+import {workspaceMode} from './workspace-mode.mjs';
 // Illustrative interior geometry, shown only in reflection; no change to product dimensions.
 export function installCozyScenes({renderer,scene,reflectionGroup,selectScene,light,fill}){
+ if(workspaceMode(localStorage)!=='framed-mirror')return;
  const palettes=[{name:'Солнечная гостиная',wall:'#e9d8bd',floor:'#aa7950',fabric:'#c79365',sky:'#fff4d5'}, {name:'Вечер у камина',wall:'#b8997c',floor:'#74513d',fabric:'#a16e51',sky:'#d5b39a'}, {name:'Спокойная спальня',wall:'#e2d4bd',floor:'#ad8e6c',fabric:'#ded0b3',sky:'#f5e8cb'}];
  const bar=document.createElement('div');bar.className='environment-panel cozy-scenes';bar.innerHTML='<span>Тёплая среда</span><div class="environment-buttons"></div>';document.querySelector('.environment-panel').after(bar);
  let environment;
