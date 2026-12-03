@@ -16,3 +16,11 @@ const data={items:[item]};check(data);assert.throws(()=>check({items:[{...item,c
 for(const kind of ['client','production']){const html=render(data,kind);assert.equal((html.match(/data-mirror-hanger=/g)||[]).length,2);assert(html.includes('1/3 высоты'));}
 assert.equal(components(config).find(r=>r.name==='Шуруп-костыль Г-образный').quantity,2);
 console.log('PASS mirror consumables, default processing, two machining operations, optional kit and manual price, report symbols and profile restrictions');
+
+const single=estimate([item],catalog,settings),tripleItem={...item,config:{...config,quantity:3}},triple=estimate([tripleItem],catalog,settings);
+assert(triple.complete);for(const r of single.rows){const t=triple.rows.find(x=>x.id===r.id);assert(Math.abs(t.quantity-r.quantity*3)<1e-8,r.id);assert(Math.abs(t.sum-r.sum*3)<.03,r.id);}
+assert.equal(triple.plans[0].parts.length,single.plans[0].parts.length*3);
+for(const quantity of [0,-1,1.5,1000])assert.throws(()=>estimate([{...item,config:{...config,quantity}}],catalog,settings));
+assert(render({items:[tripleItem]},'production').includes('Количество: 3 шт.'));
+assert(render({items:[tripleItem]},'client').includes('3 шт.'));
+console.log('PASS quantity scales materials, services, cuts and documents; rejects invalid quantities');

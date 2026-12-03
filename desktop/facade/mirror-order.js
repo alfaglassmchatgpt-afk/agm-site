@@ -1,3 +1,4 @@
+import {itemQuantity} from './quantity.mjs';
 import {workspaceMode} from './workspace-mode.mjs';
 import {estimate} from './estimate.mjs';
 export const mirrorOrderKey='rf-mirror-order';
@@ -13,7 +14,7 @@ export function installMirrorOrder({project,state,activate,update,validate,prici
   const list=panel.querySelector('[data-order-list]');list.replaceChildren();
   const current=project.current();
   for(const entry of order){const line=document.createElement('div');line.className='rf-order-row';
-   const title=document.createElement('span');title.textContent=entry.item.name+' · '+entry.item.config.w+' × '+entry.item.config.h+' мм';
+   const title=document.createElement('span');title.textContent=entry.item.name+' · '+entry.item.config.w+' × '+entry.item.config.h+' мм · '+itemQuantity(entry.item.config)+' шт.';
    const status=document.createElement('span');status.textContent=entry.item.id===current.id?'Редактируется':entry.result.complete?Math.round(entry.result.total).toLocaleString('ru-RU')+' ₽':'Не завершён';
    const button=document.createElement('button');button.type='button';button.textContent='Открыть';button.dataset.openMirror=entry.item.id;button.disabled=entry.item.id===current.id;button.onclick=()=>{try{openItem(entry.item.id);}catch(e){error.textContent=e.message;error.scrollIntoView({block:'nearest'});}};
    line.append(title,status,button,deleteButton(entry.item.id));list.append(line);

@@ -1,3 +1,4 @@
+import {itemQuantity} from './quantity.mjs';
 import {isMirrorConfig,mirrorChoices,wallKitRow} from './mirror-mode.mjs';
 import {removableFilm} from './filling.mjs';
 import {edgeService,syncLinkedFillings} from './filling.mjs';
@@ -7,7 +8,8 @@ import {purchase,planCuts,priceRows,totalRows,money} from './pricing.mjs';
 export function estimate(items,catalog,settings,overrides={},choices={}){
  choices=syncLinkedFillings(items,structuredClone(choices));
  const rows=[],plans=[],warnings=[],groups=new Map(),rules=catalog.rules;
- const add=(id,name,quantity,unit,price,note='')=>rows.push({id,name,quantity,unit,price,note});
+ let multiplier=1;
+ const add=(id,name,quantity,unit,price,note='')=>rows.push({id,name,quantity:quantity*multiplier,unit,price,note});
  const find=id=>catalog.items.find(x=>x.id===id);
  const hasRate=Number.isFinite(settings.rate)&&settings.rate>0;
  if(!hasRate)warnings.push('Укажите курс ЦБ для стоимости профиля и комплектующих. Наполнение и работы рассчитаны в рублях.');
@@ -15,8 +17,9 @@ export function estimate(items,catalog,settings,overrides={},choices={}){
  const converted=(x,factor=1)=>x&&hasRate?stockCost(x)*factor:null;
  const service=code=>catalog.glass.items.find(x=>x.code===code&&x.enabled)?.priceKopecks/100;
  const rate=code=>Number.isFinite(service(code))?service(code):null;
- function rail(article,color,parts,owner,whole=false,single=false){const key=article+'|'+color;const g=groups.get(key)||{article,color,parts:[],whole,single};g.parts.push(...parts.map(length=>({length,owner,gripAt:items.find(i=>i.id===owner)?.config.gripAt??length/2})));groups.set(key,g);}
+ function rail(article,color,parts,owner,whole=false,single=false){const key=article+'|'+color;const g=groups.get(key)||{article,color,parts:[],whole,single};g.parts.push(...Array.from({length:multiplier},()=>parts).flat().map(length=>({length,owner,gripAt:items.find(i=>i.id===owner)?.config.gripAt??length/2})));groups.set(key,g);}
  for(const item of items){const c=item.config,p=profiles.find(p=>p.id===c.profile),prefix=item.id,choice=isMirrorConfig(c)?mirrorChoices(choices[prefix]):choices[prefix]||{},base=p.baseId||p.id,article=p.series==='MZ'?'MZ'+base:base;
+  multiplier=itemQuantity(c);
   if(p.baseId){rail(article,c.color,[c.w-(p.b-p.baseWidth),c.w-(p.b-p.baseWidth),c.h],prefix);rail(p.id,c.color,[c.h],prefix,true,!!p.gripLength);}
   else if(p.id==='13'&&c.handle){const span=Math.min(250,c.h-80),end=(c.h-span)/2;rail(article,c.color,[c.w,c.w,c.h,end,end],prefix);rail('MZ13-01',c.color,[span],prefix,true);}
   else rail(article,c.color,[c.w,c.w,c.h,c.h],prefix);
@@ -46,6 +49,7 @@ export function estimate(items,catalog,settings,overrides={},choices={}){
    if(Math.max(cut.width,cut.height)>2500||Math.min(cut.width,cut.height)>1000){add(prefix+':size-review',item.name+' · Наценка за размер: согласовать',1,'шт.',null,'Правило наценки за размер в прайсе требует уточнения');}
   }
  }
+ multiplier=1;
  for(const [key,g] of groups){const variants=catalog.items.filter(x=>x.article===g.article&&x.color===g.color&&x.length&&x.enabled!==false);
   const options=(settings.stocks?.[key]||variants).map(x=>({...x,cost:stockCost(x),trim:x.trim??(x.length===2850?0:settings.trim),gripCenter:x.gripCenter??settings.grips?.[x.id]}));
   const plan=planCuts(g.parts,options,{kerf:settings.kerf,trim:settings.trim,singleGrip:g.single});plans.push({...g,key,...plan,...(!hasRate?{cost:null,bars:plan.bars.map(b=>({...b,cost:null}))}:{})});
