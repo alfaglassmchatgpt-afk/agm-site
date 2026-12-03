@@ -37,3 +37,5 @@ fs.copyFileSync(path.join(__dirname,'cozy-scenes.js'),path.join(dest,'cozy-scene
 fs.appendFileSync(app,"\nconst {installCozyScenes}=await import('./cozy-scenes.js');installCozyScenes({renderer,scene,reflectionGroup:coatingLights,selectScene,light,fill});\n");
 
 fs.copyFileSync(path.join(__dirname,'mirror-order.js'),path.join(dest,'mirror-order.js'));
+
+const dataPath=path.join(dest,'data.js');fs.writeFileSync(dataPath,fs.readFileSync(dataPath,'utf8').replace('if(s.h>p.h||s.w>p.w)warnings.push','if(s.productKind!=="framed-mirror"&&(s.h>p.h||s.w>p.w))warnings.push'));

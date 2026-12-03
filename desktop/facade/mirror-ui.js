@@ -1,3 +1,4 @@
+import {profiles,colors,orderProfileLabel} from './data.js';
 import {workspaceMode,switchWorkspace} from './workspace-mode.mjs';
 import {hangerNote} from './mirror-mode.mjs';
 export function installMirrorUI({project,state,update,catalogue}){
@@ -8,6 +9,10 @@ export function installMirrorUI({project,state,update,catalogue}){
  document.querySelector('.desktop-client-meta').before(label);
  select.onchange=()=>{try{project.update(state);update();switchWorkspace(localStorage,select.value);location.reload();}catch(e){select.value=mode;alert(e.message);}};
  if(!mirror)return;
+ const facts=document.querySelector('.facts');facts.classList.add('rf-mirror-facts');facts.innerHTML='<div><small>Профиль</small><strong id="fact-profile"></strong></div><div><small>Цвет профиля</small><strong id="fact-color"></strong></div><div><small>Наполнение</small><strong id="fact-glass"></strong></div><div><small>Размер, Ш × В</small><strong id="fact-limit"></strong></div>';
+ const summary=()=>{const p=profiles.find(p=>p.id===state.profile);document.querySelector('#fact-profile').textContent='MODUS '+orderProfileLabel(p,state.handle);document.querySelector('#fact-color').textContent=colors[state.color][0];document.querySelector('#fact-glass').textContent=catalogue.items.find(m=>m.id===state.glass)?.title||'Без наполнения';document.querySelector('#fact-limit').textContent=state.w+' × '+state.h+' мм';};document.addEventListener('rf-mirror-updated',summary);summary();
+ for(const [id,key,max] of [['width','w',3200],['height','h',2000]]){const input=document.querySelector('#'+id);input.min='300';input.max=String(max);input.step='1';const original=input.oninput;input.oninput=e=>{const n=Number(input.value);if(Number.isInteger(n)&&n>=300&&n<=max){input.setCustomValidity('');original(e);}else input.setCustomValidity('Введите целое число от 300 до '+max+' мм');};input.onchange=()=>{if(!input.checkValidity()){input.value=String(state[key]);input.setCustomValidity('');}};}
+ document.querySelector('#profile-details').addEventListener('click',()=>{for(const paragraph of document.querySelectorAll('#detail-body p'))if(paragraph.textContent.includes('Рекомендуемые максимальные размеры'))paragraph.textContent=paragraph.textContent.split('Минимальный размер')[0];});
  document.body.classList.add('rf-mirror-mode');document.querySelector('.desktop-tools strong').firstChild.textContent='Зеркала в раме';document.querySelector('.model-note').textContent='Сечения по каталогу. Отверстия под навесы показаны условно.';document.querySelector('#drawing').setAttribute('aria-label','Зеркало в раме: вид сзади с условными отверстиями под навесы');document.querySelector('h1').textContent='Конфигуратор зеркал в раме';
  document.querySelector('#add-facade').textContent='Добавить зеркало';
  document.querySelector('#add-title').textContent='Добавить зеркало';

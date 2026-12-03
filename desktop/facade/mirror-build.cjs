@@ -6,6 +6,6 @@ exports.extend=function(app){
  replace("function selectProfile(id){", "function selectProfile(id){if(framedMirror&&!['01','02'].includes(id))return;");
  replace('profiles.filter(v=>(!publicMirrorMode||',"profiles.filter(v=>(!framedMirror||['01','02'].includes(v.id))&&(!publicMirrorMode||");
  replace("s.glass=b.dataset.glass;", "if(framedMirror&&!mirrorMaterials(catalogue.items).some(m=>m.id===b.dataset.glass))return;s.glass=b.dataset.glass;");
- replace('saveProject();}',"if(framedMirror){$('#summary-line').textContent=colors[s.color][0]+' · '+glasses[s.glass][0]+' · 2 присадки под навесы';$('#gesture').textContent=s.view==='drawing'?'Вид сзади · отверстия под навесы показаны условно':'Навесы видны с тыльной стороны · вращайте модель';}saveProject();}");
+ replace('saveProject();}',"if(framedMirror){$('#summary-line').textContent=colors[s.color][0]+' · '+glasses[s.glass][0]+' · 2 присадки под навесы';$('#gesture').textContent=s.view==='drawing'?'Вид сзади · отверстия под навесы показаны условно':'Навесы видны с тыльной стороны · вращайте модель';}saveProject();if(framedMirror)document.dispatchEvent(new Event('rf-mirror-updated'));}");
  return app;
 };
