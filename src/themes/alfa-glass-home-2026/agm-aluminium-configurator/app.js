@@ -144,7 +144,7 @@ function buildFacade(s){
    coating.position.x=cut.offsetX;coating.position.z=q.glassY+4-d+.15;model.add(coating);
  }
  if(glassItems[s.glass].mirror){
-   const mirror=new Reflector(new T.PlaneGeometry(cut.width,cut.height),{textureWidth:1024,textureHeight:1024,color:glassItems[s.glass].color==='#d7eeea'?'#858585':glassItems[s.glass].color,clipBias:.003});
+   const mirror=new Reflector(new T.PlaneGeometry(cut.width,cut.height),{textureWidth:1024,textureHeight:1024,color:['zerkalo-serebro__clear','zerkalo-osvetlyonnoe__standard'].includes(s.glass)?'#ffffff':glassItems[s.glass].color,clipBias:.003});
    mirror.material.polygonOffset=true;mirror.material.polygonOffsetFactor=-1;mirror.material.polygonOffsetUnits=-4;
    // Neutral reflected studio panels make the mirror readable even without a cabinet.
    const mirrorRender=mirror.onBeforeRender;
