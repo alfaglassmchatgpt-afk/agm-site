@@ -82,4 +82,4 @@ input,textarea,[contenteditable=true]{caret-color:var(--ink)}
 
 .rf-order-row{justify-content:flex-start;flex-wrap:wrap}.rf-order-row>span:first-child{flex:0 1 340px}.rf-order-row>span:nth-child(2){min-width:110px}.rf-order-row button{flex:none}
 
-.rf-pricing details[data-price-block=frame]>summary,.rf-pricing details[data-price-block=filling]>summary{cursor:pointer;padding:10px 0;list-style:disclosure-closed}.rf-pricing details[open][data-price-block=frame]>summary,.rf-pricing details[open][data-price-block=filling]>summary{list-style:disclosure-open}
+.rf-pricing details[data-price-block=frame]>summary,.rf-pricing details[data-price-block=filling]>summary{cursor:pointer;padding:10px 0;list-style:disclosure-closed inside}.rf-pricing details[open][data-price-block=frame]>summary,.rf-pricing details[open][data-price-block=filling]>summary{list-style:disclosure-open inside}
