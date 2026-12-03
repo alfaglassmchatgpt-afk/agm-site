@@ -42,7 +42,7 @@ export function installMirrorOrder({project,state,activate,update,validate,prici
  const addButton=document.querySelector('#add-facade');addButton.textContent='Добавить в Мой расчёт';bind('add-facade',add);
  for(const id of ['add-new','add-copy','add-mirror'])bind(id,add);
  const reset=document.querySelector('#desktop-reset-facade');reset.title='Начать новую конфигурацию зеркала';bind('desktop-reset-facade',ask);
- bind('desktop-new',ask);
+
  document.querySelector('#project-note').textContent='Одно зеркало — одно изделие. Добавленные зеркала находятся в «Моём расчёте».';
  pricing.setOrderNavigation?.({items:()=>{const items=order.map(e=>e.item);if(!items.some(i=>i.id===project.activeId))items.push(project.current());return items;},open:id=>{try{openItem(id);}catch(e){error.textContent=e.message;}}});
  render();

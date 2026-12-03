@@ -49,14 +49,18 @@ export async function installDesktop({project,state,activate,update,validate,fac
  reset.title='Вернуть весь конфигуратор в стартовое состояние';reset.onclick=startOver;
 
  const mirrorOrder=installMirrorOrder({project,state,activate,update,validate,pricing});
- const payload=()=>{syncOrderDate();return ({format:'alfaglass-facade-project',schemaVersion:1,appVersion:'0.1.60',catalogRevision:'MODUS-63-72',pricing:pricing.snapshot(),mirrorOrder:mirrorOrder?.snapshot(),meta,items:structuredClone(project.items),activeId:project.activeId,nextId:project.nextId});};
+ const payload=()=>{syncOrderDate();return ({format:'alfaglass-facade-project',schemaVersion:1,appVersion:'0.1.61',catalogRevision:'MODUS-63-72',pricing:pricing.snapshot(),mirrorOrder:mirrorOrder?.snapshot(),meta,items:structuredClone(project.items),activeId:project.activeId,nextId:project.nextId});};
  async function run(fn){try{status('');await fn();}catch(e){status(e.message);}}
  $('#desktop-save').onclick=()=>run(async()=>{project.update(state);const r=await api.save(payload());status(r?'Проект сохранён: '+r:'Сохранение отменено.');});
  $('#export').onclick=$('#desktop-save').onclick;
  $('#desktop-open').onclick=()=>run(async()=>{if(!confirm('Открыть другой проект? Сохраните текущий в файл перед заменой.'))return;const data=await api.open();if(!data)return;for(const i of data.items){if(!i.config||!i.id)throw Error('Повреждённый проект');}switchWorkspace(localStorage,data.items[0]?.config.productKind==='framed-mirror'?'framed-mirror':'facades');localStorage.removeItem('agm-facade-editor-v1');for(const key of Object.keys(localStorage))if(key.startsWith('agm-quote-v1:'))localStorage.removeItem(key);localStorage.setItem('agm-facade-editor-v1',JSON.stringify({...data,signature:null}));localStorage.setItem(mirrorOrderKey,JSON.stringify(data.mirrorOrder||[]));localStorage.setItem('alfa-desktop-meta',JSON.stringify(data.meta||{}));if(data.pricing?.enabled)localStorage.setItem('rf-pricing',JSON.stringify(data.pricing));else localStorage.removeItem('rf-pricing');location.reload();});
- if(!mirrorOrder)$('#desktop-new').onclick=startOver;
+ const newDialog=document.createElement('dialog');newDialog.id='desktop-new-dialog';newDialog.className='rf-price-dialog';newDialog.innerHTML='<h2>Сохранить проект?</h2><p>После закрытия текущего проекта начнётся новый расчёт с пустыми контактными данными.</p><p role="alert"></p><button type="button" data-save-project>Да</button><button type="button" data-discard-project>Нет</button>';document.body.append(newDialog);
+ const clearProject=()=>{for(const key of Object.keys(localStorage))if(key.startsWith('agm-quote-v1:')||['agm-facade-editor-v1','alfa-desktop-meta','rf-pricing','rf-layout-numbers','rf-layout-links',mirrorOrderKey].includes(key))localStorage.removeItem(key);location.reload();};
+ $('#desktop-new').onclick=()=>{newDialog.querySelector('[role=alert]').textContent='';if(!newDialog.open)newDialog.showModal();};
+ newDialog.querySelector('[data-discard-project]').onclick=clearProject;
+ newDialog.querySelector('[data-save-project]').onclick=async()=>{const buttons=[...newDialog.querySelectorAll('button')];buttons.forEach(b=>b.disabled=true);try{project.update(state);const saved=await api.save(payload());if(saved)clearProject();else newDialog.close();}catch(e){newDialog.querySelector('[role=alert]').textContent=e.message;}finally{buttons.forEach(b=>b.disabled=false);}};
  async function report(kind){if(mirrorOrder){await api.report(mirrorOrder.report(payload()),kind);status('Документ по сохранённым зеркалам открыт.');return;}project.update(state);const errors=project.items.flatMap(i=>validate(i.config).errors.map(e=>i.name+': '+e));if(errors.length)throw Error(errors.join('\n'));await api.report(payload(),kind);status('Документ открыт. Доступны печать и сохранение PDF.');}
  $('#desktop-client').onclick=()=>run(()=>report('client'));$('#desktop-production').onclick=()=>run(()=>report('production'));$('#send-project').onclick=$('#desktop-client').onclick;
  $('#desktop-update').onclick=()=>api.updates();
- status('Офлайн-версия 0.1.60 · проекты сохраняются на вашем компьютере · расчёт по локальным прайсам');
+ status('Офлайн-версия 0.1.61 · проекты сохраняются на вашем компьютере · расчёт по локальным прайсам');
 }
