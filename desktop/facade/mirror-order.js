@@ -2,7 +2,7 @@ import {workspaceMode} from './workspace-mode.mjs';
 import {estimate} from './estimate.mjs';
 export const mirrorOrderKey='rf-mirror-order';
 const copy=v=>structuredClone(v);
-export function installMirrorOrder({project,state,activate,update,validate,pricing}){
+export function installMirrorOrder({project,state,activate,update,validate,pricing,resetClient}){
  if(workspaceMode(localStorage)!=='framed-mirror')return null;
  let order=JSON.parse(localStorage.getItem(mirrorOrderKey)||'[]');
  if(!Array.isArray(order))throw Error('Не удалось прочитать список зеркал. Исходные данные сохранены.');
@@ -34,7 +34,7 @@ export function installMirrorOrder({project,state,activate,update,validate,prici
  const error=document.createElement('p');error.id='rf-mirror-order-error';error.setAttribute('role','alert');document.querySelector('.project-bar').after(error);
  const closeLegacy=()=>{const legacy=document.querySelector('#add-dialog');if(legacy?.open)legacy.close();};
  const ask=()=>{closeLegacy();error.textContent='';dialog.querySelector('[role=alert]').textContent='';if(!dialog.open)dialog.showModal();};
- dialog.querySelector('[data-answer=yes]').onclick=()=>{try{localStorage.setItem(mirrorOrderKey,'[]');order=[];pricing.resetOrder?.();fresh(true);pricing.refresh?.();dialog.close();error.textContent='Расчёт зеркал очищен.';}catch(e){dialog.querySelector('[role=alert]').textContent=e.message;}};
+ dialog.querySelector('[data-answer=yes]').onclick=()=>{try{localStorage.setItem(mirrorOrderKey,'[]');order=[];pricing.resetOrder?.();resetClient();fresh(true);pricing.refresh?.();dialog.close();error.textContent='Расчёт зеркал очищен.';}catch(e){dialog.querySelector('[role=alert]').textContent=e.message;}};
  dialog.querySelector('[data-answer=cancel]').onclick=()=>dialog.close();
  const add=()=>{closeLegacy();error.textContent='';try{commit();}catch(e){error.textContent=e.message;error.scrollIntoView({block:'nearest'});}};
  // One action per click; stop the legacy facade placement dialog from also opening.
