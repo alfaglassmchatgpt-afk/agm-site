@@ -5,6 +5,7 @@ let updateMirror;
 export function installMirrorUI(s,update){
  updateMirror=update;
  document.body.classList.add('framed-mirror-mode');
+ const numberStyle=document.createElement('style');numberStyle.textContent='.framed-mirror-mode .view-display-options label:has(#layout-numbers){display:none}';document.head.append(numberStyle);
  const nav=document.createElement('nav');nav.className='mirror-return-links';nav.setAttribute('aria-label','Навигация конфигуратора зеркал');
  let returnTo='/';try{const key='agm-mirror-return-page';const ref=document.referrer?new URL(document.referrer):null;const eligible=u=>u.origin===location.origin&&!u.pathname.startsWith('/wp-admin')&&u.pathname!==location.pathname&&!u.pathname.includes('agm-aluminium-configurator');if(ref&&eligible(ref))sessionStorage.setItem(key,ref.pathname+ref.search+ref.hash);const saved=sessionStorage.getItem(key);if(saved){const url=new URL(saved,location.origin);if(eligible(url))returnTo=url.pathname+url.search+url.hash;}}catch{}
  const back=document.createElement('a');back.href=returnTo;back.textContent='← Назад';const mirrors=document.createElement('a');mirrors.href='/aluminium/zerkala/';mirrors.textContent='Зеркала в раме';nav.append(back,mirrors);$('.intro').prepend(nav);

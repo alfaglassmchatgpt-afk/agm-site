@@ -1,5 +1,5 @@
 import {isMirrorConfig as publicMirror,mirrorDefaults as publicMirrorDefaults,mirrorMaterials as publicMirrorMaterials,mirrorErrors as publicMirrorErrors,hangerMeshes as sharedHangers,hangerSvg as sharedHangerSvg} from './mirror-rules.js';
-import {installMirrorUI,refreshMirrorUI} from './mirror-public.js?v=20261204-single';
+import {installMirrorUI,refreshMirrorUI} from './mirror-public.js?v=20261204-hide-number';
 const publicMirrorMode=!window.alfaDesktop&&(location.pathname==='/konfigurator-zerkal/'||new URLSearchParams(location.search).get('mode')==='framed-mirror');
 import {gripBounds,gripPosition} from './grip-position.js';
 import {retiredFillings,installPublicHardware} from './public-options.js?v=20261201-selection';
