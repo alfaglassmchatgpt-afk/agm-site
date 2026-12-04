@@ -5,11 +5,11 @@
  document.body.classList.add('agm-quote-ready');
  const asset=new URL('.',document.currentScript.src),endpoint='/wp-json/agm-aluminium/v1/request';
  const local=['127.0.0.1','localhost','::1','[::1]'].includes(location.hostname);
- document.querySelectorAll('.site-header .header-cta,.site-header .mobile-actions a.button').forEach(a=>{a.dataset.openQuote='';a.firstChild.textContent='Мой расчёт ';});
+ document.querySelectorAll('.site-header .header-cta,.site-header .mobile-actions a.button').forEach(a=>{a.dataset.openQuote='';a.firstChild.textContent='Корзина ';});
  const el=(tag,text)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;return n;};
  const button=(text,fn)=>{const n=el('button',text);n.type='button';n.onclick=fn;return n;};
- const drawer=el('aside');drawer.id='quote-drawer';drawer.hidden=true;drawer.setAttribute('aria-label','Мой расчёт');
- const top=el('div'),heading=el('h2','Мой расчёт');top.className='quote-top';
+ const drawer=el('aside');drawer.id='quote-drawer';drawer.hidden=true;drawer.setAttribute('aria-label','Корзина');
+ const top=el('div'),heading=el('h2','Корзина');top.className='quote-top';
  let opener;
  const close=()=>{drawer.hidden=true;opener?.focus({preventScroll:true});};
  top.append(heading,button('Закрыть',close));
@@ -21,7 +21,7 @@
  checkout.disabled=download.disabled=true;
  const more=el('details');more.append(el('summary','Добавить другое изделие'),links);
  actions.append(checkout,download);drawer.append(top,list,actions,status,more);document.body.append(drawer);
- const launcher=button('Мой расчёт',()=>open());launcher.id='quote-launcher';document.body.append(launcher);
+ const launcher=button('Корзина',()=>open());launcher.id='quote-launcher';document.body.append(launcher);
  const dialog=el('dialog');dialog.id='quote-checkout';dialog.setAttribute('aria-labelledby','quote-title');
  dialog.innerHTML=`
    <div class="quote-top"><h2 id="quote-title">Заявка на расчёт</h2><button type="button" data-close>Закрыть</button></div>
@@ -58,7 +58,7 @@
  function render(){
   if(!store)return;
   try{
-   const items=store.all();launcher.textContent='Мой расчёт · '+items.length;
+   const items=store.all();launcher.textContent='Корзина · '+items.length;
    document.querySelectorAll('[data-quote-count]').forEach(n=>n.textContent=items.length);
    list.replaceChildren();if(!items.length)list.append(el('p','Пока нет изделий. Выберите их в каталоге.'));
    for(const [n,item] of AGMQuoteStore.groupFacades(items).entries()){
@@ -100,7 +100,7 @@
    dialog.querySelector('[data-order]').replaceChildren(...items.map(item=>el('li',item.title)));
    dialog.showModal();if(!local)credentialsReady().catch(e=>feedback.textContent=e.message);}catch(e){report(e);}
  }
- async function exportText(items=store.all()){try{if(items.some(i=>i.type==='facade')){const report=await import(new URL('../agm-aluminium-configurator/client-report.js?v=20261130-mirrors',asset));await report.downloadProject(items);return;}if(!items.length)return;const url=URL.createObjectURL(new Blob(['\ufeffALFAGLASS — Мой расчёт\n\n'+text(AGMQuoteStore.groupFacades(items).map(i=>i.type==='facade'?{...i,summary:i.summary.split('\n').filter(line=>/^(?:\d+ × |Профиль:|Цвет:|Заполнение:|Петли:|Направление рифления:|Маскировка зоны вклейки:|Количество:)/.test(line)).map(line=>line.split('; координаты от верха')[0]).join('\n')}:i))+'\nСтоимость и комплектация согласуются.'],{type:'text/plain;charset=utf-8'}));const a=el('a');a.href=url;a.download='ALFAGLASS-my-calculation.txt';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}catch(e){report(e);}}
+ async function exportText(items=store.all()){try{if(items.some(i=>i.type==='facade')){const report=await import(new URL('../agm-aluminium-configurator/client-report.js?v=20261204-cart',asset));await report.downloadProject(items);return;}if(!items.length)return;const url=URL.createObjectURL(new Blob(['\ufeffALFAGLASS — Корзина\n\n'+text(AGMQuoteStore.groupFacades(items).map(i=>i.type==='facade'?{...i,summary:i.summary.split('\n').filter(line=>/^(?:\d+ × |Профиль:|Цвет:|Заполнение:|Петли:|Направление рифления:|Маскировка зоны вклейки:|Количество:)/.test(line)).map(line=>line.split('; координаты от верха')[0]).join('\n')}:i))+'\nСтоимость и комплектация согласуются.'],{type:'text/plain;charset=utf-8'}));const a=el('a');a.href=url;a.download='ALFAGLASS-my-calculation.txt';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}catch(e){report(e);}}
  async function credentialsReady(){
   if(credentials&&Date.now()/1000-Number(credentials.time)<3500)return;
   if(!pending)pending=(async()=>{const r=await fetch(endpoint,{cache:'no-store',credentials:'same-origin'}),data=await r.json();if(!r.ok||!data.enabled)throw Error('Отправка недоступна. Расчёт сохранён — его можно скачать.');credentials=data;})().finally(()=>pending=null);
@@ -201,5 +201,5 @@
   window.addEventListener('storage',e=>{if(e.key?.startsWith(AGMQuoteStore.prefix)){render();document.dispatchEvent(new CustomEvent('agm:quote-editors-refresh'));}});
   render();return window.AGMQuote;
  })();
- window.AGMQuoteReady.catch(e=>{loadError=e;report(e);launcher.textContent='Мой расчёт · ошибка загрузки';});
+ window.AGMQuoteReady.catch(e=>{loadError=e;report(e);launcher.textContent='Корзина · ошибка загрузки';});
 })();

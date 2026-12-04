@@ -4,7 +4,7 @@ export function installMirrorList({project,quote,activate,newMirror}){
  const drafts=new Map(JSON.parse(localStorage.getItem(key)||'[]').map(i=>[i.id,i]));
  const section=document.createElement('section');section.className='mirror-order-list';
  section.setAttribute('aria-label','Зеркала в расчёте');
- const heading=document.createElement('h2');heading.textContent='Мой расчёт — зеркала';
+ const heading=document.createElement('h2');heading.textContent='Корзина — зеркала';
  const rows=document.createElement('div');section.append(heading,rows);
  document.querySelector('.project-bar').before(section);
  const style=document.createElement('style');style.textContent='.mirror-order-list{padding:14px 18px;border-bottom:1px solid var(--line,#ccd5da)}.mirror-order-list h2{font-size:16px;margin:0 0 10px}.mirror-order-row{display:flex;align-items:center;gap:12px;padding:8px 0;border-top:1px solid var(--line,#ccd5da)}.mirror-order-row[aria-current=true]{border-left:3px solid var(--blue,#007eaf);padding-left:10px}.mirror-order-copy{flex:1;min-width:0}.mirror-order-copy strong,.mirror-order-copy small{display:block;overflow-wrap:anywhere}.mirror-order-copy small{font-size:12px;opacity:.8;margin-top:3px}.mirror-order-actions{display:flex;gap:10px;flex-shrink:0}.mirror-order-actions button{padding:7px 10px;font-size:12px}@media(max-width:600px){.mirror-order-row{flex-wrap:wrap}.mirror-order-actions{width:100%}}';document.head.append(style);
@@ -17,7 +17,7 @@ export function installMirrorList({project,quote,activate,newMirror}){
   persist();
  }
  function render(){
-  const entries=saved(),items=new Map(entries.map(e=>[e.data.id,{item:e.data,status:'В моём расчёте'}]));
+  const entries=saved(),items=new Map(entries.map(e=>[e.data.id,{item:e.data,status:'В корзине'}]));
   for(const item of drafts.values())items.set(item.id,{item,status:items.has(item.id)?'Изменения не добавлены':'Рассчитывается'});
   const active=project.current();if(!items.has(active.id))items.set(active.id,{item:active,status:'Рассчитывается'});
   rows.replaceChildren();
