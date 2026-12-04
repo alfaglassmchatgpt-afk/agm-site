@@ -41,4 +41,4 @@ fs.copyFileSync(path.join(__dirname,'mirror-order.js'),path.join(dest,'mirror-or
 const dataPath=path.join(dest,'data.js');fs.writeFileSync(dataPath,fs.readFileSync(dataPath,'utf8').replace('if(s.h>p.h||s.w>p.w)warnings.push','if(s.productKind!=="framed-mirror"&&(s.h>p.h||s.w>p.w))warnings.push'));
 
 fs.copyFileSync(path.join(__dirname,'mirror-panels.js'),path.join(dest,'mirror-panels.js'));
-fs.appendFileSync(app,"\nif(framedMirror){const {installMirrorPanels}=await import('./mirror-panels.js');installMirrorPanels();}\n");
+fs.appendFileSync(app,"\nconst {installMirrorPanels,installFacadePanels}=await import('./mirror-panels.js');if(framedMirror)installMirrorPanels();else installFacadePanels();\n");
