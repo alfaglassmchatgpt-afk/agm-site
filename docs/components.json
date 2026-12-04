@@ -1,4 +1,5 @@
 {
+  "publicModelPanels": {"status":"deployed","deployedOn":"2026-12-04","module":"agm-aluminium-configurator/model-panels.js","quantityRange":[1,999],"warmScenes":"mirrors-only","publicPrices":false,"mailDeliveryVerified":false},
   "publicHingeAdvice": {"status":"deployed","deployedOn":"2026-12-01","module":"agm-aluminium-configurator/hinge-recommendation.mjs","advisory":true,"privatePrices":false,"mailDeliveryVerified":false},
   "publicFramedMirrorConfigurator": {"status":"deployed","deployedOn":"2026-11-30","route":"/konfigurator-zerkal/","plugin":"agm-framed-mirror-configurator.php","sharedModule":"agm-aluminium-configurator","profiles":["01","02"],"publicPrices":false,"mailDeliveryVerified":false},
   "localPrices": {"path":"desktop/prices","status":"local-draft","schemaVersion":1,"productionConnected":false},
