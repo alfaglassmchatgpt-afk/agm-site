@@ -10,6 +10,7 @@ export function installMirrorUI(s,update){
  let returnTo='/';try{const key='agm-mirror-return-page';const ref=document.referrer?new URL(document.referrer):null;const eligible=u=>u.origin===location.origin&&!u.pathname.startsWith('/wp-admin')&&u.pathname!==location.pathname&&!u.pathname.includes('agm-aluminium-configurator');if(ref&&eligible(ref))sessionStorage.setItem(key,ref.pathname+ref.search+ref.hash);const saved=sessionStorage.getItem(key);if(saved){const url=new URL(saved,location.origin);if(eligible(url))returnTo=url.pathname+url.search+url.hash;}}catch{}
  const back=document.createElement('a');back.href=returnTo;back.textContent='← Назад';const mirrors=document.createElement('a');mirrors.href='/aluminium/zerkala/';mirrors.textContent='Зеркала в раме';nav.append(back,mirrors);$('.intro').prepend(nav);
  const style=document.createElement('style');style.textContent='.framed-mirror-mode main>.intro .mirror-return-links{align-self:flex-start;display:flex;flex-wrap:wrap;gap:12px 24px;text-align:left;font-size:13px}.mirror-return-links a{color:var(--blue);text-decoration:none}.mirror-return-links a:hover{text-decoration:underline}.mirror-return-links a:focus-visible{outline:2px solid currentColor;outline-offset:4px}';document.head.append(style);
+ $('.next-note strong').textContent='Дальше — в «Корзину»';
  document.title='Конфигуратор зеркал в раме — АльфаГласс М';
  $('.brand').href='/aluminium/zerkala/';$('.brand small').textContent='ЗЕРКАЛА В АЛЮМИНИЕВОЙ РАМЕ';
  $('.intro h1').textContent='Конфигуратор зеркал';

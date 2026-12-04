@@ -1,5 +1,5 @@
 import {isMirrorConfig as publicMirror,mirrorDefaults as publicMirrorDefaults,mirrorMaterials as publicMirrorMaterials,mirrorErrors as publicMirrorErrors,hangerMeshes as sharedHangers,hangerSvg as sharedHangerSvg} from './mirror-rules.js';
-import {installMirrorUI,refreshMirrorUI} from './mirror-public.js?v=20261204-cart';
+import {installMirrorUI,refreshMirrorUI} from './mirror-public.js?v=20261204-mirror-cart';
 const publicMirrorMode=!window.alfaDesktop&&(location.pathname==='/konfigurator-zerkal/'||new URLSearchParams(location.search).get('mode')==='framed-mirror');
 import {gripBounds,gripPosition} from './grip-position.js';
 import {retiredFillings,installPublicHardware} from './public-options.js?v=20261201-selection';
@@ -370,7 +370,7 @@ if(!window.alfaDesktop){
  const start=document.createElement('button');start.id='start-over';start.type='button';start.textContent='Начать сначала';
  document.querySelector('#add-facade').before(start);
  start.onclick=()=>{
-  if(!confirm(publicMirrorMode?'Начать сначала? Зеркала этого проекта и их настройки будут сброшены. Другие изделия останутся в «Корзине».':'Начать сначала? Все фасады, их названия, номера, связи и настройки будут сброшены. Фасады будут удалены из «Корзины». Другие изделия останутся.'))return;
+  if(!confirm(publicMirrorMode?'Начать сначала? Зеркала этого проекта и их настройки будут сброшены. Другие изделия останутся в «Корзине».':'Начать сначала? Все фасады, их названия, номера, связи и настройки будут сброшены. Фасады будут удалены из «Моего расчёта». Другие изделия останутся.'))return;
   for(const item of quote.store.all())if(item.type==='facade'&&publicMirror(item.data?.config)===publicMirrorMode)quote.store.remove(item.type,item.id);
   for(const key of [publicMirrorMode?'agm-framed-mirror-editor-v1':'agm-facade-editor-v1',...(publicMirrorMode?['agm-public-mirror-list-drafts-v1']:[]),'rf-layout-numbers','rf-layout-links'])localStorage.removeItem(key);
   const url=new URL(location.href);url.searchParams.delete('quote-edit');url.searchParams.delete('preview');url.hash='';location.replace(url.href);
