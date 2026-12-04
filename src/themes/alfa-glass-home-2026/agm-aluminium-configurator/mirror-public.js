@@ -1,7 +1,14 @@
 import {hangerNote} from './mirror-rules.js';
 const $=s=>document.querySelector(s);
+let updateMirror;
+
 export function installMirrorUI(s,update){
+ updateMirror=update;
  document.body.classList.add('framed-mirror-mode');
+ const nav=document.createElement('nav');nav.className='mirror-return-links';nav.setAttribute('aria-label','Навигация конфигуратора зеркал');
+ let returnTo='/';try{const key='agm-mirror-return-page';const ref=document.referrer?new URL(document.referrer):null;const eligible=u=>u.origin===location.origin&&!u.pathname.startsWith('/wp-admin')&&u.pathname!==location.pathname&&!u.pathname.includes('agm-aluminium-configurator');if(ref&&eligible(ref))sessionStorage.setItem(key,ref.pathname+ref.search+ref.hash);const saved=sessionStorage.getItem(key);if(saved){const url=new URL(saved,location.origin);if(eligible(url))returnTo=url.pathname+url.search+url.hash;}}catch{}
+ const back=document.createElement('a');back.href=returnTo;back.textContent='← Назад';const mirrors=document.createElement('a');mirrors.href='/aluminium/zerkala/';mirrors.textContent='Зеркала в раме';nav.append(back,mirrors);$('.intro').prepend(nav);
+ const style=document.createElement('style');style.textContent='.framed-mirror-mode main>.intro .mirror-return-links{align-self:flex-start;display:flex;flex-wrap:wrap;gap:12px 24px;text-align:left;font-size:13px}.mirror-return-links a{color:var(--blue);text-decoration:none}.mirror-return-links a:hover{text-decoration:underline}.mirror-return-links a:focus-visible{outline:2px solid currentColor;outline-offset:4px}';document.head.append(style);
  document.title='Конфигуратор зеркал в раме — АльфаГласс М';
  $('.brand').href='/aluminium/zerkala/';$('.brand small').textContent='ЗЕРКАЛА В АЛЮМИНИЕВОЙ РАМЕ';
  $('.intro h1').textContent='Конфигуратор зеркал';
@@ -21,13 +28,15 @@ export function installMirrorUI(s,update){
  for(const id of ['profile-series','handle-wrap','mf-handles-wrap','mask-wrap','sample-cabinet','kitchen-cabinet','add-mirror'])$('#'+id).style.setProperty('display','none','important');
  $('#add-mirror').parentElement.hidden=true;
  $('#manager-login')?.remove();
- $('#facade-name').placeholder='Например: зеркало в прихожей';
+ const nameInput=$('#facade-name');nameInput.closest('label').firstChild.textContent='Назначение зеркала';nameInput.placeholder='Например: в прихожую';nameInput.setAttribute('list','mirror-purpose-hints');const hints=document.createElement('datalist');hints.id='mirror-purpose-hints';for(const text of ['в прихожую','в коридор','в ванную','в гардероб','в зал','в офис'])hints.append(new Option(text,text));document.body.append(hints);
  // Public terminology only; the shared project IDs and renderer stay unchanged.
  const walker=document.createTreeWalker(document.querySelector('main'),NodeFilter.SHOW_TEXT);
  while(walker.nextNode()){const n=walker.currentNode;if(n.parentElement.closest('script,style'))continue;n.textContent=n.textContent.replace(/Фасады/g,'Зеркала').replace(/Фасадов/g,'Зеркал').replace(/Фасада/g,'Зеркала').replace(/Фасад/g,'Зеркало').replace(/фасадов/g,'зеркал').replace(/фасада/g,'зеркала').replace(/фасады/g,'зеркала').replace(/фасад/g,'зеркало');}
 }
 export function refreshMirrorUI(s,project){
  const kit=$('#mirror-wall-kit');if(!kit)return;kit.checked=s.wallMountKit;
+ const input=$('#facade-name');const current=project.current();const generated=!current.name||/^(?:Фасад|Зеркало) \d+$/.test(current.name)||current.name==='Без названия';if(document.activeElement!==input)input.value=generated?'':current.name;
+ input.oninput=()=>{const item=project.current();item.name=input.value.trim()||'Зеркало '+(item.number||item.id.replace('facade-',''));updateMirror();};
  const words=t=>t.replace(/фасадов/g,'зеркал').replace(/фасады/g,'зеркала').replace(/фасадах/g,'зеркалах').replace(/фасада/g,'зеркала').replace(/фасад/g,'зеркало').replace(/Фасад/g,'Зеркало').replace(/Самостоятельный зеркало/g,'Самостоятельное зеркало').replace(/Новый зеркало/g,'Новое зеркало');
  for(const el of document.querySelectorAll('.project-bar,.layout-controls,.layout-add-form,.view-display-options,#confirmation-status')){const walker=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);while(walker.nextNode()){const n=walker.currentNode;n.textContent=words(n.textContent);}}
  const mirrorOption=$('#layout-kind option[value="mirror"]');if(mirrorOption){mirrorOption.disabled=true;mirrorOption.hidden=true;}
