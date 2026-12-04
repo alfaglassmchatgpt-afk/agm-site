@@ -24,7 +24,7 @@ export function installMirrorList({project,quote,activate,newMirror}){
   for(const {item,status} of items.values()){
    const row=document.createElement('div');row.className='mirror-order-row';row.setAttribute('aria-current',String(item.id===active.id));
    const copy=document.createElement('div');copy.className='mirror-order-copy';
-   const title=document.createElement('strong');title.textContent=(item.name||('Зеркало '+(item.number||item.id))).replace(/^Фасад /,'Зеркало ');
+   const title=document.createElement('strong');title.textContent=(!item.name||/^(?:Фасад|Зеркало) \d+$/.test(item.name)?'Зеркало':item.name);
    const detail=document.createElement('small');detail.textContent=item.config.w+' × '+item.config.h+' мм · '+(item.config.quantity||1)+' шт. · '+status;
    copy.append(title,detail);const actions=document.createElement('div');actions.className='mirror-order-actions';
    const open=document.createElement('button');open.type='button';open.textContent=item.id===active.id?'Открыто':'Открыть';open.disabled=item.id===active.id;

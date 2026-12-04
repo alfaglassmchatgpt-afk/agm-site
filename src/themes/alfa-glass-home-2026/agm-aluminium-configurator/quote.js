@@ -9,7 +9,7 @@ import {profiles,colors,glasses,validate,orderProfileLabel,glassCut} from './dat
 // Product-specific serialization; storage and checkout live in the shared configurator.
 export function facadeEntry(item,confirmed){
  const c=item.config;const quantity=c.quantity??1;if(!Number.isInteger(quantity)||quantity<1||quantity>999)throw Error('Количество изделий: от 1 до 999');const p=profiles.find(p=>p.id===c.profile),cut=c.glass==='none'?null:glassCut(c);
- return {id:quoteItemId(item),type:'facade',title:isMirrorConfig(c)?item.name.replace(/^Фасад(?= |$)/u,'Зеркало'):item.name,data:structuredClone(item),
+ return {id:quoteItemId(item),type:'facade',title:isMirrorConfig(c)?(/^(?:Фасад|Зеркало) \d+$/.test(item.name)?'Зеркало':item.name.replace(/^Фасад(?= |$)/u,'Зеркало')):item.name,data:structuredClone(item),
   editUrl:(isMirrorConfig(c)?'/konfigurator-zerkal/':'/wp-content/themes/alfa-glass-home-2026/agm-aluminium-configurator/index.html')+'?quote-edit='+encodeURIComponent(item.id),
   errors:[...validate(c).errors,...(confirmed?[]:['Подтвердите изменённую конфигурацию фасадов.'])],
   summary:[c.w+' × '+c.h+' мм; количество: '+quantity,'Профиль: MODUS '+orderProfileLabel(p,c.handle),'Цвет: '+colors[c.color][0],'Заполнение: '+glasses[c.glass][0],

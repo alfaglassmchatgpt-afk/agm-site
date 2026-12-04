@@ -1,10 +1,10 @@
 import {isMirrorConfig as publicMirror,mirrorDefaults as publicMirrorDefaults,mirrorMaterials as publicMirrorMaterials,mirrorErrors as publicMirrorErrors,hangerMeshes as sharedHangers,hangerSvg as sharedHangerSvg} from './mirror-rules.js';
-import {installMirrorUI,refreshMirrorUI} from './mirror-public.js?v=20261204-center';
+import {installMirrorUI,refreshMirrorUI} from './mirror-public.js?v=20261204-no-numbers';
 const publicMirrorMode=!window.alfaDesktop&&(location.pathname==='/konfigurator-zerkal/'||new URLSearchParams(location.search).get('mode')==='framed-mirror');
 import {gripBounds,gripPosition} from './grip-position.js';
 import {retiredFillings,installPublicHardware} from './public-options.js?v=20261201-selection';
 import {placements,bounds,badge,installLayout,facadeNumber,drawLinks} from './layout-ui.js?v=20261125-controls-final';
-import {connectFacadeQuote,facadeEntry} from './quote.js?v=20261204-single';
+import {connectFacadeQuote,facadeEntry} from './quote.js?v=20261204-no-numbers';
 import * as T from 'three';
 import {OrbitControls} from './vendor/OrbitControls.js';
 import {Reflector} from './vendor/Reflector.js';
@@ -79,7 +79,7 @@ function build(){
  light.intensity=s.view==='profile'?1:3.4;scene.remove(model);disposeModel(model);model=new T.Group();scene.add(model);productGroup=new T.Group();productGroup.name="product-assembly";productGroup.quaternion.copy(productRotation);model.add(productGroup);
  const extent=Math.max(bounds(project.items).h,bounds(project.items).w)*1.4;Object.assign(light.shadow.camera,{left:-extent,right:extent,top:extent,bottom:-extent});light.shadow.camera.updateProjectionMatrix();
  const states=s.view==='profile'?[project.current()]:project.items, positions=placements(states), area=bounds(states);
- states.forEach((item,i)=>{const part=buildFacade({...item.config,view:s.view,backdrop:s.backdrop});part.traverse(o=>{if(o.isMesh&&!(Array.isArray(o.material)?o.material.some(m=>m.transmission):o.material?.transmission)){o.castShadow=true;o.receiveShadow=true;}});if(s.view!=='profile'){const p=positions.get(item.id);part.position.set(p.x+p.w/2-area.cx,p.y+p.h/2-area.cy,0);if(document.querySelector('#layout-numbers')?.checked){const label=badge(T,facadeNumber(item),item.id===project.activeId);label.position.set(0,0,80);part.add(label);}}part.userData.facadeId=item.id;if(s.view!=='profile'){const target=new T.Mesh(new T.PlaneGeometry(item.config.w,item.config.h),new T.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false,side:T.DoubleSide}));part.add(target);}productGroup.add(part);if(showSampleCabinet&&['3d','front'].includes(s.view)){const cabinet=sampleCabinet(item.config.w,item.config.h,showSampleCabinet);cabinet.position.copy(part.position);productGroup.add(cabinet);}});
+ states.forEach((item,i)=>{const part=buildFacade({...item.config,view:s.view,backdrop:s.backdrop});part.traverse(o=>{if(o.isMesh&&!(Array.isArray(o.material)?o.material.some(m=>m.transmission):o.material?.transmission)){o.castShadow=true;o.receiveShadow=true;}});if(s.view!=='profile'){const p=positions.get(item.id);part.position.set(p.x+p.w/2-area.cx,p.y+p.h/2-area.cy,0);if(!publicMirrorMode&&document.querySelector('#layout-numbers')?.checked){const label=badge(T,facadeNumber(item),item.id===project.activeId);label.position.set(0,0,80);part.add(label);}}part.userData.facadeId=item.id;if(s.view!=='profile'){const target=new T.Mesh(new T.PlaneGeometry(item.config.w,item.config.h),new T.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false,side:T.DoubleSide}));part.add(target);}productGroup.add(part);if(showSampleCabinet&&['3d','front'].includes(s.view)){const cabinet=sampleCabinet(item.config.w,item.config.h,showSampleCabinet);cabinet.position.copy(part.position);productGroup.add(cabinet);}});
  if(s.view!=='profile'&&document.querySelector('#layout-show-links')?.checked)drawLinks(T,productGroup,states,positions,area);if(showPhotobox&&['3d','front','back'].includes(s.view))model.add(refractionSurround(area.w,area.h,renderer));
 }
 function buildFacade(s){
@@ -361,7 +361,7 @@ if(publicMirrorMode){
  $('#confirm-project').hidden=true;
  $('#layout-show-links').closest('label').hidden=true;
  $('#add-dialog').hidden=true;
- const {installMirrorList}=await import('./mirror-list.js?v=20261204-cart');
+ const {installMirrorList}=await import('./mirror-list.js?v=20261204-no-numbers');
  installMirrorList({project,quote,activate,newMirror});
 }
 if(publicMirrorMode)refreshMirrorUI(s,project);
