@@ -104,3 +104,5 @@ input,textarea,[contenteditable=true]{caret-color:var(--ink)}
 .rf-mirror-mode .facade-number-field{flex:0 0 54px!important;width:54px!important}.rf-mirror-mode #facade-number{width:54px!important;min-width:0;padding:10px 6px;text-align:center}.rf-mirror-mode .facade-name-field{flex:0 1 270px}.rf-mirror-mode #facade-name{width:100%}
 
 .project-bar #project-note,.project-bar .layout-controls>span{display:none!important}
+
+#panel-preview .rf-mirror-quick{box-sizing:border-box;min-width:0}#panel-preview .rf-mirror-quick>button{width:100%;min-width:0;max-width:100%;box-sizing:border-box;white-space:normal;overflow-wrap:normal;line-height:1.2;height:auto;min-height:33px;padding:7px 4px;align-self:stretch}#panel-preview .rf-mirror-quick>label,#panel-preview .rf-mirror-quick>strong{box-sizing:border-box;max-width:100%;min-width:0}
