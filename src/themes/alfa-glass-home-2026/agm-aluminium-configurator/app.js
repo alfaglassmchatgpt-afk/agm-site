@@ -342,21 +342,27 @@ if(!publicMirrorMode&&new URLSearchParams(location.search).get("preview")==="mf2
 installLayout({project,state:s,activate,update,fit,saveProject,T,camera,surface,getProduct:()=>productGroup,selectInScene:id=>{const position=camera.position.clone(),target=orbit.target.clone();activate(id);camera.position.copy(position);orbit.target.copy(target);orbit.update();}});
 
 if(publicMirrorMode){
+ const newMirror=()=>{
+  project.items=[];project.removals=[];confirmation.signature=null;
+  const item=FacadeProject.prototype.add.call(project,'new');item.config.quantity=1;
+  const url=new URL(location.href);url.searchParams.delete('quote-edit');history.replaceState(null,'',url);
+  activate(item.id);
+ };
  const addMirrorToQuote=()=>{
   project.update(s);
   if(validate(s).errors.length){update();$('#messages').scrollIntoView({block:'center',behavior:'smooth'});return;}
   confirmation.confirm(project.items,true);
   try{sharedProject.save(true);}catch(error){$('#confirmation-status').textContent='Не удалось добавить зеркало: '+error.message;return;}
-  project.items=[];project.removals=[];confirmation.signature=null;
-  const item=FacadeProject.prototype.add.call(project,'new');item.config.quantity=1;
-  const url=new URL(location.href);url.searchParams.delete('quote-edit');history.replaceState(null,'',url);
-  activate(item.id);quote.open();
+  document.dispatchEvent(new Event('agm-mirror-added'));
+  newMirror();
  };
  $('#add-facade').onclick=addMirrorToQuote;
  $('#send-project').onclick=addMirrorToQuote;
  $('#confirm-project').hidden=true;
  $('#layout-show-links').closest('label').hidden=true;
  $('#add-dialog').hidden=true;
+ const {installMirrorList}=await import('./mirror-list.js?v=20261204b');
+ installMirrorList({project,quote,activate,newMirror});
 }
 if(publicMirrorMode)refreshMirrorUI(s,project);
 // Public reset is scoped to facade positions; other quote products are preserved.
@@ -366,7 +372,7 @@ if(!window.alfaDesktop){
  start.onclick=()=>{
   if(!confirm(publicMirrorMode?'Начать сначала? Зеркала этого проекта и их настройки будут сброшены. Другие изделия останутся в «Моём расчёте».':'Начать сначала? Все фасады, их названия, номера, связи и настройки будут сброшены. Фасады будут удалены из «Моего расчёта». Другие изделия останутся.'))return;
   for(const item of quote.store.all())if(item.type==='facade'&&publicMirror(item.data?.config)===publicMirrorMode)quote.store.remove(item.type,item.id);
-  for(const key of [publicMirrorMode?'agm-framed-mirror-editor-v1':'agm-facade-editor-v1','rf-layout-numbers','rf-layout-links'])localStorage.removeItem(key);
+  for(const key of [publicMirrorMode?'agm-framed-mirror-editor-v1':'agm-facade-editor-v1',...(publicMirrorMode?['agm-public-mirror-list-drafts-v1']:[]),'rf-layout-numbers','rf-layout-links'])localStorage.removeItem(key);
   const url=new URL(location.href);url.searchParams.delete('quote-edit');url.searchParams.delete('preview');url.hash='';location.replace(url.href);
  };
 }
