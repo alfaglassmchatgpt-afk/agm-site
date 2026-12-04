@@ -298,3 +298,5 @@ SHA-1: `6B9A87D9A603A89708B4F5B55D55610B5DA5D561`.
 2026-11-30 — РФ АГМ 0.1.37, локальный установщик .local/facade-desktop-dist/release-0.1.37/RF-AGM-Setup-0.1.37.exe; режимы facades/framed-mirror хранят отдельные черновики в существующем userData. Обновление поверх 0.1.36, приватные прайсы вне bundle/Git.
 
 2026-11-30 — РФ АГМ 0.1.38: .local/facade-desktop-dist/release-0.1.38/RF-AGM-Setup-0.1.38.exe; уточнение комплекта крепления зеркала по фото.
+
+2026-12-04 — Цены зеркал: MU-модуль agm-mirror-pricing.php, POST /wp-json/agm-mirrors/v1/price; закрытые отпускные коэффициенты в agm-mirror-prices-data.php, вне Git. Курс официального XML ЦБ на московскую дату с кэшем 1 час. При ошибке нет фиктивной цены. Клиент mirror-commerce.js, только режим зеркал.
