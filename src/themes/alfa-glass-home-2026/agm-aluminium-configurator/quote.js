@@ -23,6 +23,7 @@ export function facadeEntry(item,confirmed){
 
 export function connectFacadeQuote(project,confirmation,quote){
  const mirror=isMirrorConfig(project.current().config),key=mirror?'agm-framed-mirror-editor-v1':'agm-facade-editor-v1';
+ if(mirror&&!window.alfaDesktop)return connectSingleMirror(project,confirmation,quote,key);
  const belongs=e=>e.type==='facade'&&isMirrorConfig(e.data?.config)===mirror;
  let previous=[];
  const validData=i=>i&&typeof i.id==='string'&&typeof i.name==='string'&&i.config&&profiles.some(p=>p.id===i.config.profile)&&glasses[i.config.glass]&&colors[i.config.color]&&Array.isArray(i.config.hinges)&&isMirrorConfig(i.config)===mirror;
@@ -49,6 +50,27 @@ export function connectFacadeQuote(project,confirmation,quote){
   const currentIds=new Set(quote.store.all().filter(belongs).map(e=>e.id));
   const entries=project.items.filter(i=>addAll||currentIds.has(quoteItemId(i))).map(i=>facadeEntry(i,confirmed()));
   previous=quote.store.sync(entries,previous);
+ }
+ return {save};
+}
+
+// The public mirror editor holds one item; the shared quote holds the order.
+function connectSingleMirror(project,confirmation,quote,key){
+ const existing=quote.store.all().filter(e=>e.type==='facade'&&isMirrorConfig(e.data?.config));
+ const saved=JSON.parse(localStorage.getItem(key)||'null');
+ const selected=new URLSearchParams(location.search).get('quote-edit');
+ const drafts=saved?.items||[];
+ const current=existing.find(e=>e.data.id===selected)?.data||drafts.find(i=>i.id===(selected||saved?.activeId))||drafts[0]||project.current();
+ // Preserve older multi-item drafts in the quote before reducing the scene.
+ for(const item of drafts)if(drafts.length>1&&item.id!==current.id&&!existing.some(e=>e.data.id===item.id))quote.store.put(facadeEntry(item,false));
+ project.items=[structuredClone(current)];project.activeId=current.id;
+ for(const prop of ['pairId','linkId','baseName','layout','copiedFrom'])delete project.current()[prop];
+ project.nextId=Math.max(Number(saved?.nextId)||1,...[...drafts,...existing.map(e=>e.data),current].map(i=>(Number(i.id.replace('facade-',''))||0)+1));
+ numberFacades(project.items);
+ confirmation.signature=null;
+ function save(add=false){
+  localStorage.setItem(key,JSON.stringify({items:project.items,nextId:project.nextId,activeId:project.activeId,signature:confirmation.signature}));
+  if(add)quote.store.put(facadeEntry(project.current(),confirmation.check(project.items,!project.items.some(i=>validate(i.config).errors.length))));
  }
  return {save};
 }

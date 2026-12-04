@@ -39,11 +39,12 @@ export function refreshMirrorUI(s,project){
  input.oninput=()=>{const item=project.current();item.name=input.value.trim()||'Зеркало '+(item.number||item.id.replace('facade-',''));updateMirror();};
  const words=t=>t.replace(/фасадов/g,'зеркал').replace(/фасады/g,'зеркала').replace(/фасадах/g,'зеркалах').replace(/фасада/g,'зеркала').replace(/фасад/g,'зеркало').replace(/Фасад/g,'Зеркало').replace(/Самостоятельный зеркало/g,'Самостоятельное зеркало').replace(/Новый зеркало/g,'Новое зеркало');
  for(const el of document.querySelectorAll('.project-bar,.layout-controls,.layout-add-form,.view-display-options,#confirmation-status')){const walker=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);while(walker.nextNode()){const n=walker.currentNode;n.textContent=words(n.textContent);}}
+ $('#add-facade').textContent='Добавить в мой расчёт';$('#send-project').disabled=false;$('#send-project').textContent='Добавить в мой расчёт';$('#project-note').textContent='';
  const mirrorOption=$('#layout-kind option[value="mirror"]');if(mirrorOption){mirrorOption.disabled=true;mirrorOption.hidden=true;}
 
  for(const id of ['handle-wrap','mf-handles-wrap','mask-wrap'])$('#'+id).style.setProperty('display','none','important');
  $('#summary-line').textContent=$('#color-name').textContent+' · '+$('#mirrors-toggle .category-title').textContent+' · 2 присадки под навесы';
- $('#kit-summary').textContent='Зеркал в проекте: '+project.items.length+'. Выбрано: '+project.current().name.replace(/^Фасад(?= |$)/,'Зеркало')+'.';
+ $('#kit-summary').textContent='Количество: '+(s.quantity||1)+' шт.';
  $('#gesture').textContent=s.view==='drawing'?'Вид сзади · отверстия под навесы показаны условно':'Навесы видны с тыльной стороны · вращайте модель';
- $('#confirmation-status').textContent=$('#confirmation-status').textContent.replace(/фасады/g,'зеркала').replace(/фасадах/g,'зеркалах');
+ $('#confirmation-status').textContent='Добавьте выбранное зеркало в «Мой расчёт». Количество задаётся в поле «Кол-во, шт.».';
 }

@@ -1,10 +1,10 @@
 import {isMirrorConfig as publicMirror,mirrorDefaults as publicMirrorDefaults,mirrorMaterials as publicMirrorMaterials,mirrorErrors as publicMirrorErrors,hangerMeshes as sharedHangers,hangerSvg as sharedHangerSvg} from './mirror-rules.js';
-import {installMirrorUI,refreshMirrorUI} from './mirror-public.js?v=20261204-navigation';
+import {installMirrorUI,refreshMirrorUI} from './mirror-public.js?v=20261204-single';
 const publicMirrorMode=!window.alfaDesktop&&(location.pathname==='/konfigurator-zerkal/'||new URLSearchParams(location.search).get('mode')==='framed-mirror');
 import {gripBounds,gripPosition} from './grip-position.js';
 import {retiredFillings,installPublicHardware} from './public-options.js?v=20261201-selection';
 import {placements,bounds,badge,installLayout,facadeNumber,drawLinks} from './layout-ui.js?v=20261125-controls-final';
-import {connectFacadeQuote,facadeEntry} from './quote.js?v=20261204-quantity';
+import {connectFacadeQuote,facadeEntry} from './quote.js?v=20261204-single';
 import * as T from 'three';
 import {OrbitControls} from './vendor/OrbitControls.js';
 import {Reflector} from './vendor/Reflector.js';
@@ -287,7 +287,7 @@ $('#send-project').onclick=event=>{
  quote.open();
 };
 if(quote) $('#export').onclick=()=>{project.update(s);if(project.items.some(item=>validate(item.config).errors.length))return;
- const other=quote.store.all().filter(i=>i.type!=='facade');
+ const other=quote.store.all().filter(i=>publicMirrorMode?i.id!==facadeEntry(project.current(),true).id:i.type!=='facade');
  quote.exportText([...other,...project.items.map(i=>facadeEntry(i,true))]);};
 // Explicit review link only; the ordinary configurator still starts empty.
 if(['raywall-optics','raywall-studio'].includes(new URLSearchParams(location.search).get('preview'))){
@@ -341,6 +341,23 @@ if(!publicMirrorMode&&new URLSearchParams(location.search).get("preview")==="mf2
 
 installLayout({project,state:s,activate,update,fit,saveProject,T,camera,surface,getProduct:()=>productGroup,selectInScene:id=>{const position=camera.position.clone(),target=orbit.target.clone();activate(id);camera.position.copy(position);orbit.target.copy(target);orbit.update();}});
 
+if(publicMirrorMode){
+ const addMirrorToQuote=()=>{
+  project.update(s);
+  if(validate(s).errors.length){update();$('#messages').scrollIntoView({block:'center',behavior:'smooth'});return;}
+  confirmation.confirm(project.items,true);
+  try{sharedProject.save(true);}catch(error){$('#confirmation-status').textContent='Не удалось добавить зеркало: '+error.message;return;}
+  project.items=[];project.removals=[];confirmation.signature=null;
+  const item=FacadeProject.prototype.add.call(project,'new');item.config.quantity=1;
+  const url=new URL(location.href);url.searchParams.delete('quote-edit');history.replaceState(null,'',url);
+  activate(item.id);quote.open();
+ };
+ $('#add-facade').onclick=addMirrorToQuote;
+ $('#send-project').onclick=addMirrorToQuote;
+ $('#confirm-project').hidden=true;
+ $('#layout-show-links').closest('label').hidden=true;
+ $('#add-dialog').hidden=true;
+}
 if(publicMirrorMode)refreshMirrorUI(s,project);
 // Public reset is scoped to facade positions; other quote products are preserved.
 if(!window.alfaDesktop){
