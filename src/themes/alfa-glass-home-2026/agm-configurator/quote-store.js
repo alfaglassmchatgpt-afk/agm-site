@@ -8,7 +8,8 @@
    const config=item.config||item.data?.config;
    let group;
    if(item.type==='facade'&&config&&Array.isArray(config.hinges)){
-    const {origin,view,backdrop,...spec}=config;
+    const {origin,view,backdrop,quantity,...spec}=config;
+    if(!Number.isInteger(quantity??1)||(quantity??1)<1||(quantity??1)>999)throw Error("Количество изделий: от 1 до 999");
     spec.hinges=[...spec.hinges].sort((a,b)=>a-b);
     const key=JSON.stringify(Object.keys(spec).sort().map(k=>[k,spec[k]]));
     group=matching.get(key);
@@ -17,9 +18,9 @@
    }else groups.push({...item,members:[item]});
   }
   for(const group of groups){
-   const count=group.members.length;
+   const count=group.members.reduce((n,i)=>n+(i.type==='facade'?(i.config||i.data?.config)?.quantity??1:1),0);group.quantity=count;
    if(count>1){
-    group.summary=/количество: 1\b/i.test(group.summary)?group.summary.replace(/количество: 1\b/i,'количество: '+count):group.summary+'\nКоличество: '+count+' шт.';
+    group.summary=/количество: \d+\b/i.test(group.summary)?group.summary.replace(/количество: \d+\b/i,'количество: '+count):group.summary+'\nКоличество: '+count+' шт.';
     group.errors=[...new Set(group.members.flatMap(i=>i.errors||[]))];
    }
   }

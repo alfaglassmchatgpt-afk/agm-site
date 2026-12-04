@@ -39,7 +39,7 @@ const full=new Memory();full.setItem=()=>{throw Error('quota')};assert.throws(()
  const mod=await import(pathToFileURL(root+'/agm-aluminium-configurator/quote.js'));
  const {FacadeProject}=await import(pathToFileURL(root+'/agm-aluminium-configurator/project.js'));
  const {ProjectConfirmation}=await import(pathToFileURL(root+'/agm-aluminium-configurator/confirmation.js'));
- const {profiles,glasses}=await import(pathToFileURL(root+'/agm-aluminium-configurator/data.js')+'?v=mf-series-20261021');
+ const {profiles,glasses}=await import(pathToFileURL(root+'/agm-aluminium-configurator/data.js')+'?v=20261127-grip');
  glasses.none=['Без наполнения','none'];
  const defaults={profile:profiles[0].id,w:350,h:600,color:profiles[0].colors[0],glass:'none',hinge:'none',side:'left',origin:'top',hinges:[],handle:false,mask:false,reed:'vertical',view:'3d'};
  const project=new FacadeProject(defaults),confirmation=new ProjectConfirmation(),connection=mod.connectFacadeQuote(project,confirmation,{store:a});

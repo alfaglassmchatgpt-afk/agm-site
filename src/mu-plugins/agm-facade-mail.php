@@ -61,16 +61,18 @@ function agm_facade_report($p) {
     $groups=[]; $items=$p['managerItems'];
     if (!is_array($items) || count($items)>1000 || strlen(wp_json_encode($items))>1048576) throw new InvalidArgumentException();
     foreach ($items as $i=>$item) {
-        $key='item-'.$i;
+        $key='item-'.$i; $itemQty=1;
         if ($item['type']==='facade') {
             $c=$item['config'];
             if (!is_array($c) || !is_array($c['hinges']) || count($c['hinges'])>6) throw new InvalidArgumentException();
-            unset($c['origin'],$c['view'],$c['backdrop']);
+            $itemQty=$c['quantity']??1;
+            if (!is_int($itemQty) || $itemQty<1 || $itemQty>999) throw new InvalidArgumentException();
+            unset($c['origin'],$c['view'],$c['backdrop'],$c['quantity']);
             sort($c['hinges'],SORT_NUMERIC); ksort($c);
             $key=wp_json_encode($c);
         }
         if (!isset($groups[$key])) $groups[$key]=['item'=>$item,'qty'=>0];
-        ++$groups[$key]['qty'];
+        $groups[$key]['qty'] += $itemQty;
     }
     if (count($groups)!==count($p['items'])) throw new InvalidArgumentException();
     $order='<h1>Заявка «Мой расчёт»</h1>';
@@ -78,7 +80,7 @@ function agm_facade_report($p) {
     $cards=''; $rails=[]; $glassRows=[]; $drilling=[]; $total=0;
     foreach (array_values($groups) as $i=>$group) {
         $item=$group['item']; $qty=$group['qty']; $summary=$item['summary'];
-        if ($qty>1) $summary=preg_match('/количество: 1\b/iu',$summary)?preg_replace('/количество: 1\b/iu','количество: '.$qty,$summary,1):$summary."\nКоличество: ".$qty.' шт.';
+        if ($qty>1) $summary=preg_match('/количество: \d+\b/iu',$summary)?preg_replace('/количество: \d+\b/iu','количество: '.$qty,$summary,1):$summary."\nКоличество: ".$qty.' шт.';
         $public=$p['items'][$i];
         if ($public['title']!==$item['title'] || $public['type']!==$item['type'] || $public['summary']!==$summary) throw new InvalidArgumentException();
         $title=esc_html($item['title']);

@@ -73,7 +73,7 @@ export function render(order){
  for(const item of positions.filter(i=>i.type==='facade')){
    const c=item.config,p=profiles.find(p=>p.id===c?.profile),g=catalog.find(g=>g.id===c?.glass);
    if(!p||!colors[c.color]||!Array.isArray(c.hinges)||!Object.hasOwn(hinges,c.hinge)||!['left','right'].includes(c.side)||!['horizontal','vertical'].includes(c.reed)||(!g&&c.glass!=='none')||validate(c).errors.length)throw Error('Проверьте сохранённую конфигурацию фасада.');
-   const quantity=item.members.length;
+   const quantity=item.quantity??item.members.length;
    facadeCount+=quantity;
    const cut=g&&glassCut(c),name=g?.title||'Без наполнения',color=colors[c.color][0];
    if(cut){const row=[name,cut.width+' × '+cut.height+' × 4 мм',reedSlugs.includes(g.slug)?c.reed==='horizontal'?'Горизонтально':'Вертикально':'—'];const key=JSON.stringify(row);if(!glass.has(key))glass.set(key,{row,n:0});glass.get(key).n+=quantity;}

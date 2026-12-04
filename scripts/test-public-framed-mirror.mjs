@@ -20,3 +20,10 @@ const entry=facadeEntry(restored.p.current(),true);assert.match(entry.editUrl,/k
 const report=renderProject([entry],cat,qs.groupFacades);assert.equal((report.match(/data-mirror-hanger/g)||[]).length,2);assert.match(report,/Полированная кромка/);assert(!report.includes('250'));
 assert(mirrorErrors({...restored.p.current().config,profile:'07'},cat).length);assert(mirrorErrors({...restored.p.current().config,glass:'none'},cat).length);
 console.log('PASS isolated drafts and quote IDs, mirror restore, facade preservation, kit summary, report holes, no prices, mirror restrictions');
+
+const counted={...entry,data:{...entry.data,config:{...entry.data.config,quantity:3}}};counted.summary=facadeEntry(counted.data,true).summary;
+const second={...counted,id:'second',data:{...counted.data,config:{...counted.data.config,quantity:2}}};second.summary=facadeEntry(second.data,true).summary;
+const grouped=qs.groupFacades([counted,second]);assert.equal(grouped.length,1);assert.equal(grouped[0].quantity,5);assert.match(grouped[0].summary,/количество: 5/);assert.match(renderProject([counted,second],cat,qs.groupFacades),/количество: 5/);
+for(const quantity of [0,-1,1.5,1000])assert.throws(()=>facadeEntry({...entry.data,config:{...entry.data.config,quantity}},true));
+fs.writeFileSync('.local/public-quantity-test.json',JSON.stringify({name:'Test',phone:'',email:'',comment:'',managerItems:[counted,second].map(e=>({type:e.type,title:e.title,summary:e.summary,config:e.data.config})),items:grouped.map(({type,title,summary})=>({type,title,summary}))}));
+console.log('PASS quantities 3+2=5 in grouped quote and downloaded client document; invalid quantities rejected');

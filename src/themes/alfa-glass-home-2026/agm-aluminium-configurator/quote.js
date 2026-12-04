@@ -8,11 +8,11 @@ import {profiles,colors,glasses,validate,orderProfileLabel,glassCut} from './dat
 
 // Product-specific serialization; storage and checkout live in the shared configurator.
 export function facadeEntry(item,confirmed){
- const c=item.config,p=profiles.find(p=>p.id===c.profile),cut=c.glass==='none'?null:glassCut(c);
+ const c=item.config;const quantity=c.quantity??1;if(!Number.isInteger(quantity)||quantity<1||quantity>999)throw Error('Количество изделий: от 1 до 999');const p=profiles.find(p=>p.id===c.profile),cut=c.glass==='none'?null:glassCut(c);
  return {id:quoteItemId(item),type:'facade',title:isMirrorConfig(c)?item.name.replace(/^Фасад(?= |$)/u,'Зеркало'):item.name,data:structuredClone(item),
   editUrl:(isMirrorConfig(c)?'/konfigurator-zerkal/':'/wp-content/themes/alfa-glass-home-2026/agm-aluminium-configurator/index.html')+'?quote-edit='+encodeURIComponent(item.id),
   errors:[...validate(c).errors,...(confirmed?[]:['Подтвердите изменённую конфигурацию фасадов.'])],
-  summary:[c.w+' × '+c.h+' мм; количество: 1','Профиль: MODUS '+orderProfileLabel(p,c.handle),'Цвет: '+colors[c.color][0],'Заполнение: '+glasses[c.glass][0],
+  summary:[c.w+' × '+c.h+' мм; количество: '+quantity,'Профиль: MODUS '+orderProfileLabel(p,c.handle),'Цвет: '+colors[c.color][0],'Заполнение: '+glasses[c.glass][0],
    cut?'Стекло: '+cut.width+' × '+cut.height+' × 4 мм':'Без наполнения',
    ...(isMirrorConfig(c)?['Присадки под навесы: 2 шт. '+hangerNote,'Обработка зеркала: Резка, Полированная кромка, Защитная плёнка 80 мкм','Комплектация рамы: Уплотнитель, Уголки, Винты','Комплект крепления на стену: '+(c.wallMountKit?wallKit.map(x=>x.name+' — '+x.quantity+' '+x.unit).join('; '):'Без комплекта')]:['Присадки под петли: '+(c.hinge==='custom'?'Другая петля: '+c.customHinge+' — согласовать совместимость и присадку':({none:'Без петель',mf20:'Скрытые MF 20',narrow:'Для узкого профиля',mzf:'MZF 63',blum:'BLUM 71B950A',cup:'Чашка 35 мм — модель уточнить'}[c.hinge]||c.hinge))+'; сторона: '+(c.side==='left'?'слева':'справа')+'; координаты от верха, мм: '+c.hinges.join(', ')]),
    ...(p.gripLength?['Центр ручки: '+gripPosition(p,c)+' мм от низа фасада; хват '+p.gripLength+' мм']:[]),
