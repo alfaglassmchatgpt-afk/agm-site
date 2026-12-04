@@ -5,6 +5,13 @@ import {edgeService,syncLinkedFillings} from './filling.mjs';
 import {drillingService} from './drilling.mjs';
 import {profiles,glassCut} from './data.js';
 import {purchase,planCuts,priceRows,totalRows,money} from './pricing.mjs';
+export function sizeMarkup(cut,choice={}){
+ const percent=key=>{const n=choice[key]??20;if(!Number.isFinite(n)||n<0||n>1000)throw Error('Наценка за габарит: процент от 0 до 1000');return n;};
+ const longPercent=percent('sizeLongPercent'),widePercent=percent('sizeWidePercent');
+ const long=choice.sizeMarkup!==false&&choice.sizeLong!==false&&Math.max(cut.width,cut.height)>2500?longPercent:0;
+ const wide=choice.sizeMarkup!==false&&choice.sizeWide!==false&&Math.min(cut.width,cut.height)>1000?widePercent:0;
+ return {percent:long+wide,note:'Наценка за габарит: '+(long+wide)+'%'+(long||wide?' (большая сторона: '+long+'%, меньшая сторона: '+wide+'%)':'')+' — только исходная стоимость материала'};
+}
 export function estimate(items,catalog,settings,overrides={},choices={}){
  choices=syncLinkedFillings(items,structuredClone(choices));
  const rows=[],plans=[],warnings=[],groups=new Map(),rules=catalog.rules;
@@ -40,13 +47,12 @@ export function estimate(items,catalog,settings,overrides={},choices={}){
   add(prefix+':packing',item.name+' · Упаковка в картон',c.w*c.h/1e6,'м²',rate(rules.packagingCode));
   if(c.glass!=='none'){
    const code=catalog.materialMap?.[c.glass],material=catalog.glass.items.find(x=>x.code===code&&x.enabled&&x.kind==='material');
-   const protection=removableFilm(material,catalog.glass);
-   add(prefix+':glass',item.name+' · '+(material?.name||'Наполнение — требуется сопоставление с прайсом'),area,'м²',material?.priceKopecks==null||protection.price===null?null:material.priceKopecks/100*(area<0.3&&choice.smallAreaFactor!==false?2:1)+protection.price,[protection.note,area<0.3?(choice.smallAreaFactor!==false?'Материал ×2: площадь менее 0,3 м²':'Коэффициент малой площади отключён'):''].filter(Boolean).join(' · '));
+   const protection=removableFilm(material,catalog.glass),size=sizeMarkup(cut,choice);
+   add(prefix+':glass',item.name+' · '+(material?.name||'Наполнение — требуется сопоставление с прайсом'),area,'м²',material?.priceKopecks==null||protection.price===null?null:material.priceKopecks/100*((area<0.3&&choice.smallAreaFactor!==false?2:1)+size.percent/100)+protection.price,[protection.note,size.note,area<0.3?(choice.smallAreaFactor!==false?'Материал ×2: площадь менее 0,3 м²':'Коэффициент малой площади отключён'):''].filter(Boolean).join(' · '));
    add(prefix+':cutting',item.name+' · Резка наполнения',perimeter,'м',rate(rules.cuttingCode));
    if(/зеркало|мателак.*сильвер/i.test(material?.name||''))add(prefix+':film',item.name+' · Защитная плёнка 80 мкм',area,'м²',rate(rules.filmCode));
    const edging=edgeService(choice.edge,catalog.glass);if(edging.type!=='none')add(prefix+':edge',item.name+' · '+edging.name,perimeter,'м',edging.price,edging.price==null?'Ставка не найдена в прайсе; укажите конечную цену вручную':'По периметру наполнения');
    if(p.bond)add(prefix+':bond',item.name+' · Вклейка',perimeter,'м',rules.bond);
-   if(Math.max(cut.width,cut.height)>2500||Math.min(cut.width,cut.height)>1000){add(prefix+':size-review',item.name+' · Наценка за размер: согласовать',1,'шт.',null,'Правило наценки за размер в прайсе требует уточнения');}
   }
  }
  multiplier=1;

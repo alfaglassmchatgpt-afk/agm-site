@@ -106,3 +106,5 @@ input,textarea,[contenteditable=true]{caret-color:var(--ink)}
 .project-bar #project-note,.project-bar .layout-controls>span{display:none!important}
 
 #panel-preview .rf-mirror-quick{box-sizing:border-box;min-width:0}#panel-preview .rf-mirror-quick>button{width:100%;min-width:0;max-width:100%;box-sizing:border-box;white-space:normal;overflow-wrap:normal;line-height:1.2;height:auto;min-height:33px;padding:7px 4px;align-self:stretch}#panel-preview .rf-mirror-quick>label,#panel-preview .rf-mirror-quick>strong{box-sizing:border-box;max-width:100%;min-width:0}
+
+.rf-size-markup{width:100%;box-sizing:border-box;padding:12px;border:1px solid currentColor;border-radius:8px}.rf-size-markup>div{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin:8px 0}.rf-size-markup input[type=number]{width:85px}.rf-size-markup small{display:block}

@@ -24,3 +24,22 @@ for(const quantity of [0,-1,1.5,1000])assert.throws(()=>estimate([{...item,confi
 assert(render({items:[tripleItem]},'production').includes('Количество: 3 шт.'));
 assert(render({items:[tripleItem]},'client').includes('3 шт.'));
 console.log('PASS quantity scales materials, services, cuts and documents; rejects invalid quantities');
+
+// Dimension surcharges apply to raw material only, independently of orientation.
+const {sizeMarkup}=await import('./bundle/agm-aluminium-configurator/estimate.mjs');
+const {glassCut}=await import('./bundle/agm-aluminium-configurator/data.js');
+for(const [width,height,expected] of [[1000,1000,0],[1200,1000,0],[1200,1001,20],[2400,1050,20],[2500,1001,20],[2501,800,20],[2501,1000,20],[2501,1001,40]]){
+ assert.equal(sizeMarkup({width,height}).percent,expected);
+ assert.equal(sizeMarkup({width:height,height:width}).percent,expected);
+}
+assert.equal(sizeMarkup({width:2600,height:1100},{sizeLongPercent:10,sizeWidePercent:30}).percent,40);
+assert.equal(sizeMarkup({width:2600,height:1100},{sizeMarkup:false}).percent,0);
+assert.equal(sizeMarkup({width:2600,height:1100},{sizeLong:false}).percent,20);
+assert.equal(sizeMarkup({width:2600,height:1100},{sizeWide:false}).percent,20);
+assert.throws(()=>sizeMarkup({width:2600,height:1100},{sizeLongPercent:-1}));
+const cut=glassCut(config),large={...item,config:{...config,w:config.w-cut.width+1100,h:config.h-cut.height+2600,quantity:2}};
+const coated=structuredClone(catalog);coated.glass.items[0].removableFilm=true;coated.glass.items.push({code:'removable',kind:'service',name:'Быстросъёмная плёнка',enabled:true,priceKopecks:700});
+const off=estimate([large],coated,settings,{}, {[item.id]:{sizeMarkup:false}}),on=estimate([large],coated,settings);
+for(const r of off.rows){const changed=on.rows.find(x=>x.id===r.id);if(r.id.endsWith(':glass')){assert.equal(changed.price,147);assert(Math.abs(changed.sum-r.sum-1100*2600/1e6*2*40)<.01);}else assert.equal(changed.sum,r.sum,r.id);}
+assert(!on.rows.some(r=>r.id.endsWith(':size-review')));
+console.log('PASS size boundaries, rotation, custom percentages, disabling, quantity, unchanged films and services');
