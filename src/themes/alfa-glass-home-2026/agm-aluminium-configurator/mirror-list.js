@@ -30,13 +30,25 @@ export function installMirrorList({project,quote,activate,newMirror}){
    const open=document.createElement('button');open.type='button';open.textContent=item.id===active.id?'Открыто':'Открыть';open.disabled=item.id===active.id;
    open.onclick=()=>{remember();project.items=[structuredClone(item)];project.activeId=item.id;project.removals=[];activate(item.id);};
    const remove=document.createElement('button');remove.type='button';remove.textContent='Удалить';
-   remove.onclick=()=>{drafts.delete(item.id);persist();quote.store.remove('facade','framed-mirror:'+item.id);if(project.activeId===item.id)newMirror();else render();};
+   remove.onclick=()=>{drafts.delete(item.id);persist();quote.store.remove('facade','framed-mirror:'+item.id);if(project.activeId===item.id)newMirror();else refresh();};
    actions.append(open,remove);row.append(copy,actions);rows.append(row);
   }
  }
- document.addEventListener('agm-model-updated',()=>{remember();render();});
+ function refresh(){
+  const entries=saved(),item=project.current();
+  if(!entries.some(e=>e.data.id===item.id)){
+   const number=1+Math.max(0,...entries.map(e=>Number(e.data.number)||Number(e.data.id.replace('facade-',''))||0));
+   if(item.number!==number){
+    item.number=number;
+    if(!item.name||/^(?:Фасад|Зеркало) \d+$/.test(item.name))item.name='Зеркало '+number;
+    activate(item.id);return;
+   }
+  }
+  remember();render();
+ }
+ document.addEventListener('agm-model-updated',refresh);
  document.addEventListener('agm:quote-change',render);
  document.addEventListener('agm-mirror-added',()=>{drafts.delete(project.activeId);persist();render();});
  project.nextId=Math.max(project.nextId,...[...drafts.values()].map(i=>(Number(i.id.replace('facade-',''))||0)+1));
- remember();render();
+ refresh();
 }

@@ -361,7 +361,7 @@ if(publicMirrorMode){
  $('#confirm-project').hidden=true;
  $('#layout-show-links').closest('label').hidden=true;
  $('#add-dialog').hidden=true;
- const {installMirrorList}=await import('./mirror-list.js?v=20261204b');
+ const {installMirrorList}=await import('./mirror-list.js?v=20261204-numbering');
  installMirrorList({project,quote,activate,newMirror});
 }
 if(publicMirrorMode)refreshMirrorUI(s,project);
