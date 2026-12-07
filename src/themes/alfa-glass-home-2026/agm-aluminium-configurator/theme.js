@@ -18,20 +18,25 @@
     root.dataset.theme = resolved;
     root.dataset.themeMode = mode;
     root.style.colorScheme = resolved;
+    document.body?.classList.toggle('dark', resolved === 'dark');
     const button = document.getElementById('theme');
     if (button) {
       button.setAttribute('aria-pressed', String(resolved === 'dark'));
       button.setAttribute('aria-label', resolved === 'dark' ? 'Включить светлую тему' : 'Включить тёмную тему');
     }
   }
+  const style = document.createElement('style');
+  style.textContent = 'html[data-theme=dark]{--bg:#0c1820;--card:#13242e;--ink:#e6f1f5;--muted:#9cb0bc;--line:#2a404e;--blue:#6ac9e7;--soft:#1c3442;--warn:#ecc689;--warnbg:#322c23;--stage:#dce5e7}#quote-drawer,#quote-checkout{background:var(--card);color:var(--ink);border-color:var(--line)}#quote-drawer button,#quote-checkout button,#quote-checkout input,#quote-checkout textarea,#quote-checkout select,#quote-checkout .quote-order{background:var(--soft);color:var(--ink);border-color:var(--line)}#quote-drawer a,#quote-checkout a,#quote-drawer summary{color:var(--blue)}';
+  document.head.append(style);
   apply();
   document.addEventListener('DOMContentLoaded', () => {
     const button = document.getElementById('theme');
-    if (button) button.addEventListener('click', () => {
+    if (button) button.addEventListener('click', event => {
+      event.preventDefault();event.stopImmediatePropagation();
       mode = root.dataset.theme === 'dark' ? 'light' : 'dark';
       try { localStorage.setItem(key, mode); localStorage.setItem(legacyKey, mode); } catch (_) {}
       apply();
-    });
+    }, true);
     apply();
   }, { once: true });
   const refresh = () => { mode = savedMode(); apply(); };
