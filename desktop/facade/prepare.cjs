@@ -4,6 +4,23 @@ fs.mkdirSync(out,{recursive:true});
 const source=path.join(root,'src/themes/alfa-glass-home-2026');
 const dest=path.join(out,'agm-aluminium-configurator');
 fs.cpSync(path.join(source,'agm-aluminium-configurator'),dest,{recursive:true});
+// Current manager assortment; retain stable material IDs for existing projects.
+const glassPath=path.join(dest,'glass-catalog.json');
+const glassCatalog=JSON.parse(fs.readFileSync(glassPath,'utf8'));
+glassCatalog.items=glassCatalog.items.filter(item=>item.id!=='tonirovannye-zerkala__tint_blue');
+const mirrorTitles={
+ 'zerkalo-serebro__standard':'Зеркало серебро',
+ 'zerkalo-serebro__clear':'Зеркало осветлённое',
+ 'zerkalo-osvetlyonnoe__standard':'Зеркало осветлённое',
+ 'tonirovannye-zerkala__tint_black':'Зеркало чёрное',
+ 'tonirovannye-zerkala__tint_bronze':'Зеркало бронза',
+ 'tonirovannye-zerkala__tint_grey':'Зеркало серое',
+ 'tonirovannye-zerkala__tint_gold':'Зеркало золотое',
+ 'tonirovannye-zerkala__tint_rainbow':'Зеркало радужное',
+ 'tonirovannye-zerkala__tint_pink':'Зеркало розовое'
+};
+for(const item of glassCatalog.items)if(mirrorTitles[item.id])item.title=mirrorTitles[item.id];
+fs.writeFileSync(glassPath,JSON.stringify(glassCatalog,null,2));
 // Desktop archives each workspace separately and retains its existing draft key.
 const quotePath=path.join(dest,'quote.js');fs.writeFileSync(quotePath,fs.readFileSync(quotePath,'utf8').replace("key=mirror?'agm-framed-mirror-editor-v1':'agm-facade-editor-v1'","key='agm-facade-editor-v1'"));
 fs.mkdirSync(path.join(out,'agm-configurator'),{recursive:true});
