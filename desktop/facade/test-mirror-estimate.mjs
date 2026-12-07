@@ -18,6 +18,11 @@ assert.equal(components(config).find(r=>r.name==='Шуруп-костыль Г-�
 console.log('PASS mirror consumables, default processing, two machining operations, optional kit and manual price, report symbols and profile restrictions');
 
 const single=estimate([item],catalog,settings),tripleItem={...item,config:{...config,quantity:3}},triple=estimate([tripleItem],catalog,settings);
+const productionHtml=render({items:[tripleItem],pricing:{enabled:true,catalog,settings}},'production');
+assert(productionHtml.includes('Профиль для заказа — всего'));
+assert(productionHtml.includes('Сводная карта раскроя профиля'));
+assert(!productionHtml.includes('Стоимость заказа'));
+assert(!productionHtml.includes('Длины и количество хлыстов — в карте'));
 assert(triple.complete);for(const r of single.rows){const t=triple.rows.find(x=>x.id===r.id);assert(Math.abs(t.quantity-r.quantity*3)<1e-8,r.id);assert(Math.abs(t.sum-r.sum*3)<.03,r.id);}
 assert.equal(triple.plans[0].parts.length,single.plans[0].parts.length*3);
 for(const quantity of [0,-1,1.5,1000])assert.throws(()=>estimate([{...item,config:{...config,quantity}}],catalog,settings));

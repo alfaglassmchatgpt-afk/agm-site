@@ -1,0 +1,12 @@
+import assert from 'node:assert/strict';
+import {profileSummary,profileOrderHtml,compactCutsHtml} from './profile-order.mjs';
+const bar={id:'test',length:3000,trim:50,remaining:1492,cost:123456,parts:[{length:800,owner:'a'},{length:600,owner:'a'}]};
+const plans=[{article:'MZ01',color:'00',bars:[bar,{...bar,parts:bar.parts.map(x=>({...x,owner:'b'}))},{...bar,length:5500,remaining:3992}]},{article:'MZ01',color:'01',bars:[bar]}];
+assert.deepEqual(profileSummary(plans).map(r=>[r.color,r.length,r.count]),[['00',3000,2],['00',5500,1],['01',3000,1]]);
+const order=profileOrderHtml(plans);assert(order.includes('4 хлыстов · 14,5 п. м'));assert(!order.includes('123456'));
+const cuts=compactCutsHtml(plans,{a:'Фасад 1',b:'Фасад 2'},{kerf:4,trim:50});
+assert.equal((cuts.match(/<tbody>[\s\S]*?<\/tbody>/)[0].match(/<tr>/g)||[]).length,3);
+assert(cuts.includes('3000 / 2 шт.'));assert(cuts.includes('Фасад 1: 2 дет.; Фасад 2: 2 дет.'));
+const grips=compactCutsHtml([{article:'handle',color:'00',bars:[{...bar,start:100},{...bar,start:200}]}]);assert.equal((grips.match(/<tbody>[\s\S]*?<\/tbody>/)[0].match(/<tr>/g)||[]).length,2);
+assert(profileOrderHtml([{article:'<script>',color:'00',bars:[bar]}]).includes('&lt;script&gt;'));
+console.log('PASS profile purchase totals, stock lengths/colors, compact repeats, owner counts, grip offsets, escaping and no prices');
