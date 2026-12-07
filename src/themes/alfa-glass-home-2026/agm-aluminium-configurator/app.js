@@ -16,7 +16,7 @@ import {FacadeProject} from './project.js?v=layout-20261124';
 import {transparentSlugs,transparentItems,matteSlugs,matteItems,stopsolSlugs,stopsolItems,reedSlugs,reedItems,patternedSlugs,patternedItems,lacobelSlugs,lacobelItems,matelacSlugs,matelacItems,mirrorSlugs,mirrorItems} from './glass-groups.js?v=photobox-camera-20261020';
 import {ProjectConfirmation} from './confirmation.js';
 import {studioEnvironment,studioBackdrop,refractionSurround,fitPhotoboxToCamera,moruOptics,estriadoOptics,glassMaterial,glassEdgeMaterial,stopsolGlassOptics,sampleCabinet,satinContactMap} from './glass-render.js?v=photobox-camera-20261020';
-const catalogue=await fetch('./glass-catalog.json?v=photobox-camera-20261020').then(r=>{if(!r.ok)throw new Error('Не удалось загрузить каталог стекла');return r.json();});
+const catalogue=await fetch('./glass-catalog.json?v=20261207-mirrors').then(r=>{if(!r.ok)throw new Error('Не удалось загрузить каталог стекла');return r.json();});
 for(const item of catalogue.items){if(item.id==='flutes-moru-ultra-mat__standard')item.title='MORU Crystal Satinato — матовое осветлённое';}
 function validate(c){const v=baseValidate(c);return {...v,errors:[...v.errors,...publicMirrorErrors(c,catalogue.items)]};}
 const glassItems=Object.fromEntries(catalogue.items.map(m=>[m.id,m]));
