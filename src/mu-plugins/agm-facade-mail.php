@@ -51,7 +51,7 @@ function agm_facade_sketch($c,$color,$glassColor,$ribbed) {
     return $svg.'<g text-anchor="middle" font-size="12"><text x="120" y="'.($y-8).'">'.$c['w'].' мм</text><text transform="translate('.($x-7).' 120) rotate(-90)">'.$c['h'].' мм</text></g></svg>';
 }
 
-function agm_facade_report($p) {
+function agm_facade_report($p, $production = false) {
     $dir=get_template_directory().'/agm-aluminium-configurator/';
     $db=json_decode(file_get_contents($dir.'report-catalog.json'),true);
     $catalog=json_decode(file_get_contents($dir.'glass-catalog.json'),true);
@@ -145,7 +145,9 @@ function agm_facade_report($p) {
         if ($rail['single']) $cuts.='<p>Центрировать по заводскому хвату. Остаток суммарный с обеих сторон.</p>';
     }
     $bill='<h1>Ведомость материалов для изготовления фасада</h1><p>Фасады в заявке: '.$total.' шт.</p>'.$cards.'<h2>Материалы для цеха</h2><h3>Стекло в раскрой</h3>'.($glassRows?agm_facade_cells(['Стекло','Размер','Количество'],array_values($glassRows)):'<p>Стекло не заказано.</p>').'<h3>Профиль к закупке</h3>'.agm_facade_cells(['Профиль и цвет','Длина, мм','Палок, шт.'],$purchase);
-    $sheets=array_merge([$order,$bill,$cuts],$drilling);
+    $sheets=array_merge($production?[$bill,$cuts]:[$order,$bill,$cuts],$drilling);
+    $allMirrors=count(array_filter($items,static fn($item)=>($item['config']['productKind']??'')==='framed-mirror'))===count($items);
+    if ($allMirrors) $sheets=array_map(static fn($sheet)=>str_replace(['изготовления фасада','Фасады в заявке','Петли: Без петель'],['изготовления зеркала в раме','Зеркала в заявке','Присадки под навесы: 2 шт.'],$sheet),$sheets);
     $html='<!doctype html><html lang="ru"><meta charset="utf-8"><title>Ведомость материалов для изготовления фасада</title><style>body{margin:24px auto;padding:0 16px;max-width:900px;color:#20333a;font:16px/1.45 Arial}table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid #ccc;padding:6px;text-align:left}article{display:flex;align-items:center;gap:20px}pre{white-space:pre-wrap;font:inherit}section{margin-bottom:40px}@page{size:A4;margin:14mm}@media print{button{display:none}section+section{break-before:page}body.single section:not(.chosen){display:none}body.single section.chosen{break-before:auto}tr,article{break-inside:avoid}}</style><button onclick="document.body.className=\'\';print()">Печать всего комплекта</button>';
     foreach ($sheets as $sheet) $html.='<section><button onclick="document.querySelectorAll(\'.chosen\').forEach(e=>e.classList.remove(\'chosen\'));this.parentElement.classList.add(\'chosen\');document.body.className=\'single\';print()">Печать этого листа</button>'.$sheet.'</section>';
     return $html.'</html>';
@@ -154,10 +156,12 @@ function agm_facade_report($p) {
 function agm_with_facade_attachment($p,$deliver) {
     $dir=sys_get_temp_dir().DIRECTORY_SEPARATOR.'agm-'.bin2hex(random_bytes(16));
     if (!mkdir($dir,0700)) return false;
-    $doc=$dir.'/ALFAGLASS-facades.html';
+    $doc=$dir.'/ALFAGLASS-manager.html';
+    $technical=$dir.'/ALFAGLASS-production.html';
     try {
         $html=agm_facade_report($p);
-        return file_put_contents($doc,$html)===strlen($html) && $deliver([$doc]);
+        $production=agm_facade_report($p,true);
+        return file_put_contents($doc,$html)===strlen($html) && file_put_contents($technical,$production)===strlen($production) && $deliver([$doc,$technical]);
     } catch (Throwable $error) { return false; }
-    finally { if (is_file($doc)) unlink($doc); rmdir($dir); }
+    finally { if (is_file($doc)) unlink($doc); if (is_file($technical)) unlink($technical); rmdir($dir); }
 }

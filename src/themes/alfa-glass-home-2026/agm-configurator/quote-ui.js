@@ -112,7 +112,7 @@
  async function prepareMax(copyOnly=false){
   if(busy||!form.reportValidity())return;
   try{
-   const items=store.payload(),contact=Object.fromEntries(new FormData(form));
+   const items=store.payload(),contact={email:'',...Object.fromEntries(new FormData(form))};
    if(!contact.name.trim())throw Error('Укажите ваше имя.');
    if(!/^[78]\d{10}$/.test(contact.phone.replace(/\D/g,'')))throw Error('Введите телефон из 11 цифр, начиная с +7 или 8.');
    const sources=[...new Set(items.map(item=>/^Полка(?: ·|$)/.test(item.title)?'Полка из стекла':item.title.split(' · ')[0]))];
@@ -146,7 +146,7 @@
   e.preventDefault();if(busy||!form.reportValidity())return;
   let timer;busy=true;send.disabled=true;
   try{
-   const items=store.payload(),contact=Object.fromEntries(new FormData(form)),phone=contact.phone.replace(/\D/g,'');
+   const items=store.payload(),contact={email:'',...Object.fromEntries(new FormData(form))},phone=contact.phone.replace(/\D/g,'');
    if(!contact.name.trim()){form.elements.name.setCustomValidity('Укажите ваше имя.');form.elements.name.reportValidity();return;}
    if(!/^[78]\d{10}$/.test(phone)){form.elements.phone.setCustomValidity('Введите 11 цифр, начиная с +7 или 8.');form.elements.phone.reportValidity();return;}
    items.forEach(item=>{item.summary=readableSummary(item.summary);});

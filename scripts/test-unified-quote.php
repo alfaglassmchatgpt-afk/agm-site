@@ -22,7 +22,7 @@ function set_transient($k,$v,...$args){global $transients;$transients[$k]=$v;}
 function add_option($k,$v,...$args){global $options;if(isset($options[$k]))return false;$options[$k]=$v;return true;}
 function delete_option($k){global $options;unset($options[$k]);}
 function wp_schedule_single_event(...$args){}
-function wp_mail($to,$subject,$body,$headers=[],$files=[]){global $mails,$sheet,$saved;$mails[]=$body;if($files){$saved=$files[0];$sheet=file_get_contents($saved);}return true;}
+function wp_mail($to,$subject,$body,$headers=[],$files=[]){global $mails,$sheet,$saved,$attachments;$mails[]=$body;if($files){$saved=$files[0];$sheet=file_get_contents($saved);$attachments=array_combine($files,array_map("file_get_contents",$files));}return true;}
 class Request {public $data;function __construct($d){$this->data=$d;}function get_json_params(){return $this->data;}function get_header($n){return 'https://example.invalid';}}
 require dirname(__DIR__).'/src/mu-plugins/agm-aluminium-request.php';
 function check($condition,$label){if(!$condition)throw new Exception($label);}
@@ -36,6 +36,10 @@ $result=agm_al_request_send(new Request($data));
 if(defined('AGM_STAGING')){check(is_wp_error($result)&&$result->code==='disabled','staging blocked');check(!$mails,'No staging mail');echo "PASS staging remains disabled\n";exit;}
 check(!is_wp_error($result)&&$result['ok'],'Mixed handler succeeds');check(count($mails)===1,'Exactly one mail');
 check(!file_exists($saved),'Private attachment cleaned up');
+check(count($attachments)===2,'Manager and production attachments');
+foreach(array_keys($attachments) as $path)check(!file_exists($path),'All attachments cleaned up');
+$technical=array_values($attachments)[1];check(strpos($technical,'Локальная проверка')===false,'Production excludes customer contact');check(strpos($technical,'Карта раскроя')!==false,'Production includes cuts');
+$priced=$data;$priced['comment']='Стоимость заказа: 12345 рублей';$tech=agm_facade_report($priced,true);check(strpos($tech,'12345')===false,'Production excludes monetary comment');
 foreach(['Ведомость материалов','Карта раскроя','Лист присадки','Размерный эскиз','Маятниковая дверь'] as $section)check(strpos($sheet,$section)!==false,'Missing manager section');
 foreach($items as $item){check(strpos($mails[0],$item['title'])!==false,'All titles included');check(strpos($mails[0],$item['summary'])!==false,'All details included');}
 agm_al_request_send(new Request($data));check(count($mails)===1,'Retry deduplicated');
