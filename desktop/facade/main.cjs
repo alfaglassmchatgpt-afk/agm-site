@@ -1,9 +1,23 @@
-const {app,BrowserWindow,Menu,dialog,ipcMain,protocol,net,shell,session}=require('electron');
+const {app,BrowserWindow,Menu,MenuItem,dialog,ipcMain,protocol,net,shell,session}=require('electron');
 const fs=require('node:fs/promises'),path=require('node:path'),{pathToFileURL}=require('node:url'),{validateProject,MAX}=require('./domain.cjs');
 const bundle=path.join(__dirname,'bundle');let main,reportModule;const reports=new Map();
 protocol.registerSchemesAsPrivileged([{scheme:'alfa',privileges:{standard:true,secure:true,supportFetchAPI:true,corsEnabled:true}}]);
 app.setPath('userData',!app.isPackaged&&process.env.RF_AGM_TEST_DATA?path.resolve(process.env.RF_AGM_TEST_DATA):path.join(app.getPath('appData'),'ALFAGLASS Facades'));
 app.setName('РФ АГМ');
+const linuxSource = () => path.join(app.getPath('userData'), 'shared-source.json');
+async function linuxPrices(select = false) {
+ if(process.platform !== 'linux') return;
+ let root;
+ if(!select) { try { root=JSON.parse(await fs.readFile(linuxSource(),'utf8')).root; } catch(error) { if(error.code!=='ENOENT') throw error; } }
+ if(!root) {
+  const choice=await dialog.showOpenDialog(main,{title:'Выберите общую папку РФ с прайсами (Program / Resources или release.json)',properties:['openDirectory']});
+  if(choice.canceled) return false;
+  root=choice.filePaths[0];
+ }
+ await require('./linux-prices.cjs').syncSharedPrices(root,app.getPath('userData'));
+ await fs.writeFile(linuxSource(),JSON.stringify({root}));
+ return true;
+}
 const entry='alfa://app/agm-aluminium-configurator/index.html';
 function options(){return {width:1450,height:950,backgroundColor:'#102c3b',webPreferences:{preload:path.join(__dirname,'preload.cjs'),contextIsolation:true,nodeIntegration:false,sandbox:true}};}
 function protect(w){w.webContents.setWindowOpenHandler(()=>({action:'deny'}));w.webContents.on('will-navigate',(e,url)=>{if(!url.startsWith('alfa://app/'))e.preventDefault();});}
@@ -24,6 +38,13 @@ app.whenReady().then(async()=>{
  ipcMain.handle('currency:cbr',async e=>{trusted(e);return shell.openExternal('https://www.cbr.ru/currency_base/daily/');});
  ipcMain.handle('catalog:open',async e=>{trusted(e);const target=path.join(app.getPath('userData'),'MODUS-facades.pdf');await fs.copyFile(path.join(bundle,'modus.pdf'),target);return shell.openPath(target);});
  ipcMain.handle('updates:info',async e=>{trusted(e);return dialog.showMessageBox(main,{type:'info',title:'Обновления',message:'РФ АГМ '+app.getVersion(),detail:'Новая версия устанавливается поверх текущей тем же установщиком. Проекты в файлах и локальный черновик сохраняются. Автоматический канал обновлений ещё не подключён. Прайс и нормы каталога имеют отдельные версии; закупочные прайсы хранятся только локально. Курс на дату покупки задаётся менеджером.'});});
+ if(process.platform==='linux') {
+  Menu.getApplicationMenu().items[0].submenu.append(new MenuItem({label:'Общая папка прайсов…',click:async()=>{
+   try { if(await linuxPrices(true)) await dialog.showMessageBox(main,{message:'Прайсы подключены',detail:'Для открытого проекта нажмите «Обновить прайс стекла / зеркал». Сохранённые расчёты автоматически не пересчитываются.'}); }
+   catch(error) { await dialog.showMessageBox(main,{type:'error',message:'Не удалось подключить прайсы',detail:error.message}); }
+  }}));
+  try { await linuxPrices(); } catch(error) { await dialog.showMessageBox(main,{type:'warning',message:'Общая папка прайсов недоступна',detail:'Будет использована последняя локальная копия. Подключение можно изменить в меню «Файл → Общая папка прайсов».\n'+error.message}); }
+ }
  await main.loadURL(entry);
 });
 app.on('window-all-closed',()=>app.quit());

@@ -1,0 +1,9 @@
+[Desktop Entry]
+Name=РФ АГМ
+Comment=Расчёт фасадов и зеркал в раме
+Exec=rf-agm
+Icon=ru.alfaglass.facades
+Terminal=false
+Type=Application
+Categories=Office;
+StartupWMClass=alfaglass-facades

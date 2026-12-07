@@ -1,4 +1,5 @@
 {
+  "facadeFlatpak": {"version":"0.1.80","arch":"x86_64","runtime":"26.08","status":"test-package","prices":"selected-shared-folder-not-bundled","ubuntuTested":true,"gnomeRdpManualTest":"pending-login","altLinuxTested":false},
   "flatpakBuildEnvironment": {"status":"prepared-not-built","authorizedOn":"2026-12-07","os":"Ubuntu 22.04.5","architecture":"x86_64","flatpak":"1.12.7","flatpakBuilder":"1.2.2","rootVolumeGiB":51,"target":"ALT Linux Workstation 11.2","targetTested":false},
   "publicMirrorPricing": {"status":"deployed","deployedOn":"2026-12-04","plugin":"agm-mirror-pricing.php","endpoint":"/wp-json/agm-mirrors/v1/price","rates":"server-only retail coefficients, not tracked","exchange":"CBR Moscow current date","mailDeliveryVerified":false},
   "publicModelPanels": {"status":"deployed","deployedOn":"2026-12-04","module":"agm-aluminium-configurator/model-panels.js","quantityRange":[1,999],"warmScenes":"mirrors-only","publicPrices":"mirrors-only","mailDeliveryVerified":false},
