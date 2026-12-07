@@ -242,7 +242,7 @@ function selectScene(kind){
 for(const [id,kind] of [['projection-scene','projection'],['sample-cabinet','books'],['kitchen-cabinet','kitchen'],['photobox-toggle','photobox']])$('#'+id).onclick=()=>selectScene(kind);
 function confirmationControls(){
  const valid=!project.items.some(item=>validate(item.config).errors.length),confirmed=confirmation.check(project.items,valid);
- $('#confirm-project').disabled=!valid||confirmed;$('#send-project').disabled=!confirmed;
+ $('#confirm-project').disabled=!valid||confirmed;$('#send-project').disabled=publicMirrorMode?!valid:!confirmed;
  $('#confirm-project').textContent=confirmed?'Конфигурация подтверждена':'Подтвердить конфигурацию';
  $('#confirmation-status').textContent=confirmed?'Все фасады проекта подтверждены. Изменение параметров потребует повторного подтверждения.':valid?'Проверьте все фасады и подтвердите конфигурацию, чтобы перейти к отправке.':'Исправьте ошибки в фасадах проекта перед подтверждением.';
  return confirmed;
@@ -379,4 +379,4 @@ if(!window.alfaDesktop){
 
 if(!window.alfaDesktop){const sheet=document.createElement('link');sheet.rel='stylesheet';sheet.href=new URL('./model-panels.css?v=20261204',import.meta.url);document.head.append(sheet);const {installCozyScenes}=await import('./cozy-scenes.js?v=20261204');installCozyScenes({renderer,scene,reflectionGroup:coatingLights,selectScene,light,fill});const {installPublicPanels}=await import('./model-panels.js?v=20261204');installPublicPanels({state:s,update});fit();}
 
-if(publicMirrorMode){const {installMirrorCommerce}=await import("./mirror-commerce.js?v=20261204-price");installMirrorCommerce({project,quote});}
+if(publicMirrorMode){const {installMirrorCommerce}=await import("./mirror-commerce.js?v=20261207-floating");installMirrorCommerce({project,quote});}
