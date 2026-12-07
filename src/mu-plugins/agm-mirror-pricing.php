@@ -2,7 +2,7 @@
 /** Preliminary public mirror totals. Private retail coefficients are never returned. */
 defined('ABSPATH') || exit;
 function agm_mirror_price_calculate($c, $d, $rate) {
-    foreach (array('w'=>array(300,2000),'h'=>array(300,3200),'quantity'=>array(1,999)) as $key=>$range) {
+    foreach (array('w'=>array(200,2000),'h'=>array(200,3200),'quantity'=>array(1,999)) as $key=>$range) {
         $v=$c[$key]??($key==='quantity'?1:null);
         if (!is_numeric($v) || (int)$v != $v || $v<$range[0] || $v>$range[1]) throw new InvalidArgumentException('Проверьте размеры и количество.');
         $c[$key]=(int)$v;

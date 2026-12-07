@@ -377,6 +377,6 @@ if(!window.alfaDesktop){
  };
 }
 
-if(!window.alfaDesktop){const sheet=document.createElement('link');sheet.rel='stylesheet';sheet.href=new URL('./model-panels.css?v=20261204',import.meta.url);document.head.append(sheet);const {installCozyScenes}=await import('./cozy-scenes.js?v=20261204');installCozyScenes({renderer,scene,reflectionGroup:coatingLights,selectScene,light,fill});const {installPublicPanels}=await import('./model-panels.js?v=20261204');installPublicPanels({state:s,update});fit();}
+if(!window.alfaDesktop){const sheet=document.createElement('link');sheet.rel='stylesheet';sheet.href=new URL('./model-panels.css?v=20261204',import.meta.url);document.head.append(sheet);const {installCozyScenes}=await import('./cozy-scenes.js?v=20261204');installCozyScenes({renderer,scene,reflectionGroup:coatingLights,selectScene,light,fill});const {installPublicPanels}=await import('./model-panels.js?v=20261207-min200');installPublicPanels({state:s,update});fit();}
 
 if(publicMirrorMode){const {installMirrorCommerce}=await import("./mirror-commerce.js?v=20261207-floating");installMirrorCommerce({project,quote});}
