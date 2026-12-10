@@ -32,7 +32,8 @@
       "tint_pink": "Розовое",
       "tint_rainbow": "Радужное",
       "tint_blue": "Синее",
-      "tint_black": "Чёрное"
+      "tint_black": "Чёрное",
+      "tint_purple": "Пурпурный"
     },
     "thicknesses": [
       "4",
@@ -73,6 +74,9 @@
         "4"
       ],
       "tint_black": [
+        "4"
+      ],
+      "tint_purple": [
         "4"
       ]
     }
