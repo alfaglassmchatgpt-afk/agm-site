@@ -2,10 +2,10 @@
   "date": "2026-12-10",
   "location": ".local/product-journal/assets",
   "files": {
-    "tile-purple-doorway.png": "bf8c981d9f1a8cf68217760b0d1dc68b9bad76c1a1e3afaf0da892d78a04c3f3",
-    "tile-purple-graphite-panel.png": "8df282fcd0bfc743603fdcd8cc6eeaf19b19c56afc8f307515213be49e2902ac",
     "tile-purple-rect-reflection.png": "37a5f6e5cbf742576e5347cdc5fbfd96893cc6f2ce1c350f3883fc41d9336c92",
-    "tile-purple-square-reflection.png": "6f402c06c114727babc5c0898246ed6073030493d19bec548df9f39d9fca9dcb"
+    "tile-purple-square-reflection.png": "6f402c06c114727babc5c0898246ed6073030493d19bec548df9f39d9fca9dcb",
+    "tile-purple-living-panel.png": "eebd01af40a63cb3010b6b24fc54aac3dbfb86765d907973779d5df01fc7ce01",
+    "tile-purple-cafe-counter.png": "d29e5776f72a86796b10262f50f1fc60886cd340662d01796f9a6f544c8dfcf7"
   },
-  "note": "Имена graphite-panel и doorway сохранены для совместимости; текущие сцены: светлый холл и ниша гардеробной. Уникальные сюжеты, не перекрашенные прежние интерьеры."
+  "note": "Утверждённые декоративные применения: панно за диваном и облицовка стойки кафе."
 }
