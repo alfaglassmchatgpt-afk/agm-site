@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Триплекс с тканью — макет карточки ALFAGLASS</title>
+<style>
+:root{color-scheme:light dark;--bg:#f4f7f8;--surface:#fff;--ink:#172e3b;--muted:#526772;--line:#cbd9df;--accent:#087ba5;--soft:#eaf3f6;--glass:#b8dce8}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,sans-serif}a{color:var(--accent);text-underline-offset:4px}button{font:inherit;cursor:pointer}header,main,footer{max-width:1160px;margin:auto;padding:24px}header{display:flex;align-items:center;justify-content:space-between;gap:20px;border-bottom:1px solid var(--line)}.brand{font-size:25px;font-weight:750;letter-spacing:2px}.brand span{color:var(--accent)}.draft{font-size:13px;color:var(--muted)}h1,h2,h3{line-height:1.2;letter-spacing:-.02em}h1{font-size:clamp(28px,4vw,44px);margin:14px 0 22px}h2{font-size:27px}h3{font-size:23px;margin:0 0 14px}p{margin:0 0 18px}.caption,.eyebrow{font-size:13px;color:var(--muted)}.eyebrow{text-transform:uppercase;letter-spacing:.12em}.layout{display:grid;grid-template-columns:320px minmax(0,1fr);gap:44px;align-items:start;margin-top:30px}.card,.details{background:var(--surface);border:1px solid var(--line);border-radius:16px;overflow:hidden}.card-body{padding:24px}.card p{font-size:15px}.art{background:var(--soft);padding:26px 26px 12px;text-align:center}.art svg{width:100%;height:auto;display:block}.art .caption{margin:8px 0}.details{padding:32px}.button{display:inline-flex;justify-content:center;align-items:center;min-height:44px;padding:11px 18px;border:1px solid var(--accent);border-radius:8px;background:var(--accent);color:white;text-decoration:none;font-weight:600}.card .button{width:100%;font-size:14px}.card .more{display:block;margin-top:14px;font-size:14px}.specs{margin:26px 0;display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--line);border-left:1px solid var(--line)}.specs div{padding:16px;border-bottom:1px solid var(--line);border-right:1px solid var(--line)}dt{font-size:13px;color:var(--muted)}dd{margin:4px 0 0;font-weight:600}.note{padding:16px 20px;background:var(--soft);border-radius:10px;font-size:14px}.uses{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0 24px}.uses span{padding:5px 12px;border:1px solid var(--line);border-radius:6px;font-size:14px}details{border-top:1px solid var(--line);padding:14px 0}summary{cursor:pointer;font-weight:600}details p{margin:12px 0 0;font-size:15px}.review{margin-top:32px;padding:24px;border:1px dashed var(--line);border-radius:12px}.review p:last-child{margin-bottom:0}footer{font-size:13px;color:var(--muted)}.theme{border:1px solid var(--line);border-radius:8px;padding:8px 12px;color:var(--ink);background:var(--surface)}
+html[data-theme="dark"]{--bg:#0b1821;--surface:#112631;--ink:#eef5f8;--muted:#b3c6cf;--line:#38535f;--accent:#45b7dd;--soft:#193440;--glass:#80bed4}html[data-theme="dark"] .button{color:#09212b}
+@media(max-width:800px){.layout{grid-template-columns:1fr;gap:24px}.card{max-width:420px}.details{padding:24px}.specs{grid-template-columns:1fr}header,main,footer{padding:20px}.brand{font-size:19px}}
+</style>
+</head>
+<body>
+<header><div><div class="brand">ALFA<span>GLASS</span></div><div class="draft">Макет · не опубликован на сайте</div></div><button class="theme" type="button" aria-pressed="false">Тёмная тема</button></header>
+<main>
+<p class="eyebrow">Новое направление триплекса</p>
+<div class="layout">
+<article class="card" aria-labelledby="card-title">
+ <div class="art">
+  <svg viewBox="0 0 260 290" role="img" aria-labelledby="diagram-title diagram-desc">
+   <title id="diagram-title">Условная схема триплекса с тканью</title>
+   <desc id="diagram-desc">Ровный тканевый слой между двумя листами стекла. Схема не передаёт цвет или фактуру готового образца.</desc>
+   <defs><pattern id="weave" width="10" height="10" patternUnits="userSpaceOnUse"><path d="M0 3H10M3 0V10" stroke="#9b9383" stroke-width="2"/><path d="M0 4H10M4 0V10" stroke="#d5ccba" stroke-width=".6"/></pattern></defs>
+   <path d="M84 26L231 57V241L84 211Z" fill="var(--glass)" fill-opacity=".24" stroke="var(--accent)" stroke-opacity=".6"/>
+   <path d="M57 39L204 70V254L57 224Z" fill="url(#weave)" stroke="#9b9383"/>
+   <path d="M30 52L177 83V267L30 237Z" fill="var(--glass)" fill-opacity=".22" stroke="var(--accent)"/>
+   <path d="M42 67L167 93M42 72L167 98" stroke="white" stroke-opacity=".7"/>
+  </svg>
+  <p class="caption">Схема состава · фотографию образца добавим позже</p>
+ </div>
+ <div class="card-body">
+  <h2 id="card-title">Триплекс с тканью</h2>
+  <p>Ткань между двумя стёклами придаёт полотну рисунок и фактуру. Плотность плетения определяет, насколько открытым будет просвет.</p>
+  <a class="button" href="https://alfaglass.ru/triplex/?variant=custom#triplex-builder">Открыть конфигуратор →</a>
+  <a class="more" href="#fabric-description">Подробнее о материале ↓</a>
+ </div>
+</article>
+<section class="details" id="fabric-description" aria-labelledby="fabric-title">
+ <p class="eyebrow">Текст подробного описания</p>
+ <h1 id="fabric-title">Декоративный триплекс с тканью</h1>
+ <p>Тканевый слой размещается между двумя листами стекла и соединяется с ними при ламинировании. Ткань лежит ровно по всей плоскости: её переплетение становится частью рисунка стеклянного полотна.</p>
+ <p>Редкое плетение сохраняет просветы, а плотное сильнее скрывает то, что находится за стеклом. Металлизированные волокна могут давать блики при изменении освещения и угла взгляда. Оттенок, блеск и прозрачность оцениваем по готовому образцу триплекса.</p>
+ <dl class="specs">
+  <div><dt>Формат стекла</dt><dd>3200 × 2200 мм</dd></div>
+  <div><dt>Изготовление</dt><dd>По размерам изделия</dd></div>
+  <div><dt>Вариант состава</dt><dd>Осветлённое стекло 4 + 4 мм с тканью</dd></div>
+  <div><dt>Ткань и итоговый состав</dt><dd>После проверки образца</dd></div>
+ </dl>
+ <h2>Где использовать</h2>
+ <p>Такое заполнение можно рассмотреть для интерьерных перегородок, межкомнатных дверей, мебельных вставок и декоративных панелей. Толщину, обработку и крепление подбираем под конкретное изделие.</p>
+ <div class="uses"><span>Перегородки</span><span>Двери</span><span>Мебельные вставки</span><span>Декоративные панели</span></div>
+ <p class="note">До изготовления заказа согласуем ткань и образец. Формат стекла — 3200 × 2200 мм; возможность выполнить выбранный размер с конкретной тканью проверяем отдельно.</p>
+ <details><summary>Будет ли видно сквозь ткань?</summary><p>Это зависит от размера ячеек, плотности и цвета ткани, выбранного стекла и освещения с обеих сторон. Нужную степень прозрачности проверяем на образце.</p></details>
+ <details><summary>Можно ли использовать свою ткань?</summary><p>Перед согласованием состава потребуется образец ткани для проверки ламинирования. Совместимость с выбранной плёнкой и внешний вид после изготовления заранее не гарантируем.</p></details>
+ <details><summary>Как рассчитывается стоимость?</summary><p>По выбранным стёклам, ткани, ламинированию, размерам, количеству изделий и обработке. Окончательный состав и стоимость подтверждаем после согласования образца.</p></details>
+</section>
+</div>
+<aside class="review" aria-label="Примечание к макету">
+ <h2>Перед публикацией</h2>
+ <p>Слева — карточка направления, справа — описание для страницы триплекса. Схема служит только местом для будущей фотографии; готового образца она не изображает.</p>
+ <p>Кнопка ведёт в существующий общий конфигуратор «Мой расчёт». Выбор конкретной ткани и передачу её артикула в заявку нужно подключить после подготовки образцов. Новая самостоятельная форма или копия логики расчёта не создаётся.</p>
+</aside>
+</main>
+<footer>ООО «АГМ» · Предварительный макет направления «Триплекс с тканью»</footer>
+<script>
+const toggle=document.querySelector('.theme');
+toggle.addEventListener('click',()=>{const dark=document.documentElement.dataset.theme!=='dark';document.documentElement.dataset.theme=dark?'dark':'light';toggle.textContent=dark?'Светлая тема':'Тёмная тема';toggle.setAttribute('aria-pressed',String(dark));});
+</script>
+</body>
+</html>
