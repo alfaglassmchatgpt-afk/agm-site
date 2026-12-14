@@ -55,6 +55,7 @@ ob_start();
     transform: scale(1.25);
     transform-origin: left center;
 }
+.triplex-hero .hero-price-note{max-width:440px;margin:12px 0 0;font-size:15px;line-height:1.5}
 </style>
 <?php endif; ?>
 <script>document.addEventListener('DOMContentLoaded',()=>{
@@ -155,6 +156,7 @@ ob_start();
     <h1 id="hero-title"><strong>Триплекс на заказ</strong></h1>
     <div class="aml-story"><?php foreach ($stories as $story): ?><span data-story aria-hidden="true"><?php echo esc_html($story); ?></span><?php endforeach; ?><p data-story-copy><?php echo esc_html($stories[0]); ?></p></div>
     <p class="hero-intro"><span class="hero-price-label">от <strong>2 500 ₽/м²</strong> с НДС</span></p>
+    <p class="hero-price-note">Стоимость услуги триплексования. Стекло и обработка рассчитываются отдельно.</p>
     <div class="hero-buttons"><a class="button" href="#material-request">Рассчитать по моим размерам</a><a class="button button-outline" href="#collection">Выбрать сочетание</a></div>
     <p class="hero-chips">Изготовление по размерам · Москва и Московская область</p>
   </div>
@@ -458,11 +460,11 @@ $builder_catalog = [
  <a href="?variant=custom#triplex-builder">Собрать свой триплекс →</a>
 </aside>
 <section class="aml-section triplex-order-faq" id="triplex-faq" aria-labelledby="triplex-faq-title">
- <h2 id="triplex-faq-title">Изготовление триплекса на заказ: вопросы и ответы</h2>
+ <h2 id="triplex-faq-title">Вопросы о триплексе на заказ</h2>
  <p>В «Альфа Гласс» можно заказать многослойное стекло по своим размерам. Если состав ещё не выбран, расскажите, где будет стоять полотно и что должно быть видно сквозь него. Этого достаточно, чтобы начать подбор.</p>
  <details><summary>Как выбрать триплекс для двери или перегородки?</summary><p>Для обзора между комнатами подойдёт прозрачное полотно. Если хочется сохранить дневной свет и скрыть детали интерьера, посмотрите матовые и рифлёные варианты. Для двери в алюминиевой раме укажите допустимую толщину заполнения профиля.</p></details>
- <details><summary>Какой максимальный размер полотна?</summary><p>Рабочий формат печи — 3200 × 2200 мм. Возможный размер готового полотна зависит также от формата выбранного стекла. Для нестандартного сочетания менеджер проверит возможность изготовления по вашим размерам.</p></details>
- <details><summary>От чего зависит цена готового триплекса?</summary><p>В расчёт входят стекло, плёнка, ламинирование и выбранная обработка. На стоимость влияют размеры, количество полотен, отделка кромки, закалка и декоративное наполнение. Указанная в начале страницы цена за квадратный метр относится к <a href="/obrabotka-stekla-i-zerkal/tripleksovanie/">услуге ламинирования стекла</a>.</p></details>
+ <details><summary>Какой максимальный размер полотна?</summary><p>Формат стекла для триплекса — 3200 × 2200 мм. Максимальный размер изделия — 3200 × 2200 мм в любой ориентации.</p></details>
+ <details><summary>От чего зависит цена готового триплекса?</summary><p>В расчёт входят стекло, плёнка, ламинирование и выбранная обработка. На стоимость влияют размеры, количество полотен, отделка кромки, закалка и декоративное наполнение. Указанная в начале страницы цена за квадратный метр относится к услуге триплексования.</p></details>
  <details><summary>Что прислать для расчёта?</summary><p>Укажите ширину и высоту каждого полотна в миллиметрах, количество и назначение. Если уже выбрали оттенок, рисунок или наполнение, добавьте их в описание. Для комплекта из разных полотен перечислите размеры и количество отдельно для каждой позиции.</p></details>
 </section>
 <script>
@@ -492,4 +494,11 @@ document.querySelectorAll('.example-gallery').forEach(gallery => {
 <?php if ($triplex): ?><script src="<?php echo $asset('agm-landings/app.js?v=20261110-resume'); ?>" defer></script><?php endif; ?>
 <link rel="stylesheet" href="<?php echo $asset('agm-landings/builder.css'); ?>"><?php if ($triplex): ?><script src="<?php echo $asset('agm-landings/builder.js'); ?>" defer></script><?php endif; ?><?php wp_footer(); ?></body></html><?php
 $html = ob_get_clean();
-echo $triplex ? agm_order_render($html, 'dekorativnyy-triplex') : agm_quote_assets($html);
+if ($triplex) {
+    $html = agm_order_render($html, 'dekorativnyy-triplex');
+    // Triplex uses the shared quote checkout; omit the obsolete demo form.
+    $html = preg_replace('/<dialog\b[^>]*\bid="request-dialog"[^>]*>.*?<\/dialog>/s', '', $html, 1);
+    echo $html;
+} else {
+    echo agm_quote_assets($html);
+}
