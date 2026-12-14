@@ -194,8 +194,15 @@ ob_start();
 .triplex-intro{scroll-margin-top:calc(var(--header-height,140px) + 16px);margin:0 auto 24px}
 .triplex-intro summary{width:fit-content;margin:auto;padding:8px;color:var(--blue);cursor:pointer;text-decoration:underline;text-underline-offset:4px}
 .triplex-intro>div{max-width:70ch;margin:8px auto 24px;padding:0 12px}
+.aml-triplex .triplex-collection{grid-template-columns:repeat(5,minmax(0,1fr));gap:18px}
+.aml-triplex .triplex-coming{border-top-color:#a68e6a;cursor:default}
+.triplex-fabric-placeholder{position:relative;isolation:isolate;display:grid;place-items:center;aspect-ratio:1;width:100%;margin-bottom:22px;overflow:hidden;border:1px solid var(--line);border-radius:8px;background:var(--soft);color:var(--ink)}
+.triplex-fabric-placeholder::before{content:"";position:absolute;z-index:-1;inset:-25%;transform:rotate(-12deg);background:repeating-linear-gradient(0deg,transparent 0 8px,#a68e6a33 8px 10px),repeating-linear-gradient(90deg,transparent 0 8px,#a68e6a33 8px 10px);mask-image:linear-gradient(135deg,#000,transparent 80%)}
+.triplex-fabric-placeholder span{max-width:100%;padding:10px 8px;background:var(--surface);border:1px solid var(--line);border-radius:6px;color:var(--ink);font-size:clamp(12px,1.12vw,16px);font-weight:600;letter-spacing:.01em;box-shadow:0 8px 28px #0000000a}
+@media(max-width:1200px) and (min-width:641px){.aml-triplex .triplex-collection{grid-template-columns:repeat(6,minmax(0,1fr))}.triplex-collection>.aml-card{grid-column:span 2}.triplex-collection>.aml-card:nth-last-child(-n+2){grid-column:span 3}}
+@media(max-width:640px){.aml-triplex .triplex-collection{grid-template-columns:1fr}.triplex-fabric-placeholder span{font-size:18px}}
 </style>
-  <div class="aml-grid aml-four">
+  <div class="aml-grid aml-four triplex-collection">
     <article class="aml-card aml-text-card">
       <img src="<?php echo $asset('agm-landings/assets/triplex-card-flat.webp'); ?>" alt="Полированная кромка прозрачного триплекса" width="640" height="640" loading="lazy">
       <h3>Из плоского стекла</h3>
@@ -222,6 +229,11 @@ ob_start();
       <p>Подберём сочетание стекла, плёнки и декоративных вставок по вашему эскизу. Например, для перегородки со шпоном или двери в фирменных цветах.</p>
       <a href="?variant=custom#triplex-builder" aria-label="Открыть конфигуратор — Свободная конфигурация">Открыть конфигуратор →</a>
       <a class="example-link" href="#examples-custom">О сочетаниях материалов ↓</a>
+    </article>
+    <article class="aml-card aml-text-card triplex-coming" aria-labelledby="triplex-fabric-title">
+      <div class="triplex-fabric-placeholder"><span>Разрабатывается</span></div>
+      <h3 id="triplex-fabric-title">Триплекс с тканью</h3>
+      <p>Готовим образцы и коллекцию тканей.</p>
     </article>
 </div></section>
 <?php
