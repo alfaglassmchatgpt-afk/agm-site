@@ -1,4 +1,13 @@
 .tb {scroll-margin-top:160px}
+#triplex-builder.tb {
+  box-sizing:border-box;
+  padding:clamp(14px,3vw,36px);
+  border:1px solid var(--line);
+  border-color:color-mix(in srgb,var(--blue) 48%,var(--line));
+  border-radius:16px;
+  background:var(--surface);
+}
+#triplex-builder > form,#triplex-builder > [data-agreement] {max-width:1040px;margin-inline:auto}
 .tb > .aml-eyebrow, .tb > h2 {text-align:center}
 .tb [hidden] {display:none!important}
 .tb form {max-width:1040px}
