@@ -6,44 +6,79 @@
 *{box-sizing:border-box}html{--bg:#fafbf9;--ink:#122f40;--mute:#4e6370;--paper:#fff;--line:#cbd7dc;--blue:#006e90;--tone:#56746c;scroll-padding:20px}
 html.dark{--bg:#09171f;--ink:#f3f6f7;--mute:#bccdd5;--paper:#122631;--line:#405764;--blue:#72d4ed}
 body{margin:0 auto;width:min(1240px,93%);font:16px/1.5 Arial,sans-serif;color:var(--ink);background:var(--bg)}
-header,.line,.actions,.swatches{display:flex;align-items:center;gap:14px;flex-wrap:wrap}header,.line{justify-content:space-between}header{padding:18px 0;border-bottom:1px solid var(--line)}header strong{font-size:25px;letter-spacing:-1px}strong span,a,.cap{color:var(--blue)}nav{margin:22px 0;font-size:14px;color:var(--mute)}
+.actions,.swatches,header,.links,.gallery{display:flex;align-items:center;gap:18px;flex-wrap:wrap}a,.cap{color:var(--blue)}nav{margin:22px 0;font-size:14px;color:var(--mute)}
 a{text-underline-offset:4px}button,input,select,.cta{font:inherit;border:1px solid var(--line);border-radius:8px;padding:10px 14px;background:var(--paper);color:var(--ink);min-width:0}
 button,.cta{cursor:pointer}button:hover,button[aria-pressed=true]{border-color:var(--blue);box-shadow:0 0 0 1px var(--blue)}.cta{display:inline-block;background:#006886;color:white;border:0;text-decoration:none;padding:14px 21px;font-weight:600}
 .hero,.order{display:grid;grid-template-columns:1fr 1.05fr;border-radius:20px;background:var(--paper);border:1px solid var(--line);overflow:hidden}
 .copy,.order{padding:clamp(20px,3vw,46px)}.cap{font-size:12px;letter-spacing:1.6px;font-weight:bold;text-transform:uppercase}
 h1,h2,h3{line-height:1.1;margin:14px 0;letter-spacing:-.035em}h1{font-size:clamp(36px,4.2vw,60px)}h2{font-size:clamp(28px,3vw,40px)}h3{font-size:22px}p,small{color:var(--mute)}.copy p{font-size:18px;max-width:49ch}.minimum{display:block;font-size:21px;border-left:4px solid #c69b58;padding-left:13px;margin:26px 0}
-.scene{position:relative;min-height:370px;background:linear-gradient(125deg,#ddd9cf,#f7f3eb 44%,#beb8ae);overflow:hidden;isolation:isolate}
-.scene:before{content:"";position:absolute;inset:77% 0 0;background:linear-gradient(155deg,#bcb3a6,#e7e2d9)}
-.pane{position:absolute;inset:10% 12% 11% 27%;transform:skewY(-7deg);border:1px solid #ffffffac;border-right:6px solid #294742;box-shadow:-24px 25px 32px #322c2740,0 3px #344641;overflow:hidden}
-.back{inset:20% 56% 15% 11%;transform:skewY(9deg);background:linear-gradient(114deg,#ffffff94,#ffffff15 60%),#907c67;border-right-color:#554434}
-.sample{background:linear-gradient(123deg,#ffffff47,transparent 36%,#ffffff21 37%,transparent 73%,#0002),var(--tone)}
-.rib{background:repeating-linear-gradient(90deg,#0004 0,#fff5 2px,#ffffff15 4px,transparent 8px,#0003 12px),linear-gradient(120deg,#fff3,transparent 35%,#fff2 36%,#0001 74%),var(--tone)}
-.satin{background:linear-gradient(135deg,#fff5,#fff1),var(--tone)}
-.pattern{background:repeating-radial-gradient(ellipse at 30% 45%,#fff3 1px,#0001 3px,transparent 7px),var(--tone);background-size:27px 38px}
-.caption{position:absolute;bottom:12px;left:16px;color:#213a3c;font-size:13px;background:#ffffffde;padding:5px 10px;border-radius:5px}
+
+header{justify-content:space-between;padding:18px 0;border-bottom:1px solid var(--line)}
+header img{display:block;width:clamp(165px,19vw,252px)}
+.dark .day,html:not(.dark) .night{display:none}
+.links a{font-size:15px;text-decoration:none;font-weight:bold}
+.links a:hover{text-decoration:underline}
+.scene{position:relative;background:#d1bca9}
+.scene img{position:absolute;width:100%;height:100%;object-fit:cover}
+.hero{grid-template-columns:45% 55%;background:var(--soft)}
+html{--soft:#f5f9fc;--blue:#08699f;--bg:white;--ink:#142332;--mute:#526575;--line:#d7e4ed;--paper:white}
+html.dark{--soft:#0d1e2c}
+.cta{background:#086ca6}.cta:hover{background:#075987}.cta:disabled{opacity:.55;cursor:default}
+.tile{background:var(--tone) url(paint/textures.webp) no-repeat;background-size:202% auto;background-blend-mode:hard-light}
+.rib{background-position:0 12%}.sample{background-position:100% 10%}.satin{background-position:0 88%}.pattern{background-position:100% 88%}
+.gallery{align-items:flex-start;gap:26px;margin:22px 0}
+.gallery article{flex:1 1 320px;min-width:0}
+.gallery img{border-radius:14px;width:100%;display:block}
+.gallery p{margin:8px 0}
+.gallery button{padding:0;border:none;color:var(--blue);font-weight:bold;background:none;text-align:left}
+.gallery button:hover{text-decoration:underline;box-shadow:none}
+#chosen{font-weight:bold;color:var(--ink)}
+#order{background:var(--soft)}
+#order input,#order select{background:var(--paper)}
+#result{margin-top:16px}
+#progress{width:100%;accent-color:var(--blue)}
+footer{border-top:1px solid var(--line);padding-top:22px}
+@media(max-width:950px){.links{display:none}}
+@media(max-width:990px){.scene img{position:static;display:block}.scene{aspect-ratio:3/2;min-height:0!important}}
 section+section{margin-top:48px}.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin:22px 0}.grid button{text-align:left;padding:12px}.grid b{display:block;font-size:18px;margin:12px 0 4px}.tile{display:block;height:125px;border-radius:5px}.grid small{display:block;min-height:44px}
 .swatches{margin:18px 0;gap:12px}.swatches button{background:var(--c);border-radius:50%;width:40px;height:40px;border:3px solid var(--paper);box-shadow:0 0 0 1px var(--line)}.swatches [aria-pressed=true]{box-shadow:0 0 0 3px var(--blue)}
 .order{gap:30px;grid-template-columns:2fr 3fr}.order>*{min-width:0}label{display:grid;gap:6px;min-width:0;font-size:14px}input,select{width:100%;font-size:16px}.row{display:grid;grid-template-columns:1fr 1fr .8fr 38px;align-items:end;gap:8px;margin-bottom:12px}.row button{padding:10px 0}.pair{display:grid;grid-template-columns:1fr 1.5fr;gap:12px}.total{font-size:22px;font-weight:bold;margin-top:18px}details{border-bottom:1px solid var(--line);padding:18px 0}summary{cursor:pointer;font-weight:bold}footer{margin:45px 0}
-@media(max-width:850px){.hero,.order{grid-template-columns:1fr}.grid{grid-template-columns:1fr 1fr}.scene{min-height:320px}}
-@media(max-width:500px){.grid{gap:8px}.grid b{font-size:16px}.tile{height:92px}.grid button{padding:8px}.row{gap:5px}.row input{padding:10px 4px}.order{padding:14px}.row label{font-size:12px}header strong{font-size:21px}.scene{min-height:270px}.copy p{font-size:16px}}
+@media(max-width:990px){.hero,.order{grid-template-columns:1fr}.grid{grid-template-columns:1fr 1fr}.scene{min-height:320px}}
+@media(max-width:500px){.grid{gap:8px}.grid b{font-size:16px}.tile{height:92px}.grid button{padding:8px}.row{gap:5px}.row input{padding:10px 4px}.order{padding:14px}.row label{font-size:12px}header strong{font-size:21px}.scene{min-height:270px}.copy p{font-size:16px}.minimum{font-size:17px}header{gap:6px}header img{width:42vw}#theme{padding:8px;font-size:14px}.grid b{overflow-wrap:anywhere}}
 </style>
-<header><strong>ALFA<span>GLASS</span></strong><button id="theme">Сменить тему</button></header>
+<header>
+<a href="https://alfaglass.ru/"><img class="day" src="../../src/themes/alfa-glass-home-2026/agm-homepage/assets/logo-light.svg" alt="ALFAGLASS"><img class="night" src="../../src/themes/alfa-glass-home-2026/agm-homepage/assets/logo-dark.svg" alt="ALFAGLASS"></a>
+<div class="links"><a href="#samples">Фактуры и цвета</a><a href="#interior">В интерьере</a><a href="#order">Мой расчёт</a><a href="#faq">Вопросы</a></div>
+<button id="theme">Тёмная тема</button></header>
 <main><nav><a href="https://alfaglass.ru/obrabotka-stekla-i-zerkal/">Обработка стекла и зеркал</a> / Покраска стекла</nav>
 <section class="hero"><div class="copy"><div class="cap">Москва и Московская область</div>
 <h1>Покраска стекла<br>по RAL и NCS</h1>
-<p>Подберём оттенок стекла под мебель, стеновые панели или отделку по вашему проекту. Для рифлёного МОРУ можно задать свой цвет, сохранив рисунок рельефа.</p>
-<strong class="minimum">Минимальная партия — 10 м²</strong>
+<p>Окрашиваем гладкое, матовое и рифлёное стекло для мебели и стеновых панелей. Для МОРУ подберём цвет под ваш проект и сохраним выразительный рельеф стекла.</p>
+<strong class="minimum">Минимальная партия — 10&nbsp;м²</strong>
 <div class="actions"><a class="cta" href="#order">Рассчитать площадь</a><a href="#samples">Выбрать фактуру ↓</a></div></div>
-<div class="scene" role="img" aria-label="Условная визуализация двух образцов стекла"><div class="pane back"></div><div id="front" class="pane rib"></div><span class="caption" id="caption">МОРУ · шалфей · визуализация</span></div></section>
+<div class="scene"><img src="paint/hero.webp" alt="Окрашенные стёкла на каменной подставке — рифлёное МОРУ цвета эвкалипта, глянцевая терракота и матовое сливочное"></div></section>
 <section id="samples"><div class="cap">Образцы отделки</div><h2>Как фактура меняет цвет</h2>
 <p>Выберите оттенок и сравните его на четырёх поверхностях. Экран передаёт цвет приблизительно. Итоговый оттенок согласуем по образцу на выбранном стекле.</p>
-<div class="swatches" id="colors"></div><div class="grid" id="textures"></div>
-<h3>Окрашенное МОРУ или тонированное?</h3>
+<div class="swatches" id="colors"></div><span id="caption" aria-live="polite"></span><div class="grid" id="textures"></div>
+<a href="#order">Указать размеры выбранного стекла ↓</a></section>
+<section id="interior"><div class="cap">Примеры применения · визуализации</div>
+<h2>Окрашенное стекло в интерьере</h2>
+<div class="gallery">
+<article><img loading="lazy" src="paint/cabinet.webp" width="1536" height="1024" style="height:auto" alt="Фасады комода из рифлёного стекла в тонкой металлической раме">
+<h3>МОРУ для мебельных фасадов</h3>
+<p>На вертикальных рёбрах глубокий зелёный оттенок меняется от тёмного до почти серебристого. Для соседних дверец важно согласовать направление рифления.</p>
+<button data-choice="0">Посмотреть МОРУ в цвете «Эвкалипт» ↑</button></article>
+<article><img loading="lazy" src="paint/kitchen.webp" width="1536" height="1024" style="height:auto" alt="Гладкий терракотовый фартук на кухне со светлым дубом">
+<h3>Глянцевое стекло для кухни</h3>
+<p>На гладкой панели терракотовый цвет выглядит ровным, а в глянце отражается свет из окна. Для расчёта фартука отметьте на чертеже вырезы под розетки.</p>
+<button data-choice="1">Посмотреть глянец в цвете «Терракота» ↑</button></article>
+</div>
+<h3>Чем окрашенное МОРУ отличается от тонированного?</h3>
 <p>У тонированного МОРУ цвет заложен в самом стекле. При окрашивании покрытие наносят на поверхность. Так можно подобрать цвет рифлёной вставки, например под эмаль мебельного фасада. Если важно видеть предметы за стеклом, укажите это при согласовании образца.</p>
 <a href="https://alfaglass.ru/riflenoe-steklo/">Посмотреть рифлёное стекло →</a></section>
 <section id="order" class="order"><div><div class="cap">Мой расчёт</div><h2>Площадь партии</h2><p id="chosen"></p><p>Укажите размеры деталей одного цвета и фактуры. Для другого размера добавьте строку.</p><div class="pair"><label>Палитра<select id="palette"><option>RAL</option><option>NCS</option></select></label><label>Код оттенка<input id="code" maxlength="40" placeholder="Например, 6003"></label></div><p><small>Если код неизвестен, оставьте поле пустым. Для подбора можно предложить свой образец.</small></p></div>
-<div><div id="rows"></div><button id="add">+ Ещё размер</button><div class="total" id="total" aria-live="polite"></div><p id="status"></p><button class="cta" id="brief" disabled>Подготовить задание</button><div id="result" hidden><pre style="white-space:pre-wrap;overflow-wrap:anywhere"></pre><p>Скопируйте задание в комментарий к заявке.</p><a href="https://alfaglass.ru/#request">Перейти к форме заявки →</a></div></div></section>
-<section><h2>Вопросы об окрашивании</h2>
+<div><div id="rows"></div><button id="add">+ Ещё размер</button><div class="total" id="total" aria-live="polite"></div><progress id="progress" max="10000000" aria-label="Минимальная партия"></progress><p id="status"></p><button class="cta" id="brief" disabled>Подготовить задание</button><div id="result" hidden><pre style="white-space:pre-wrap;overflow-wrap:anywhere"></pre><p>Скопируйте задание в комментарий к заявке.</p><button id="copy">Скопировать задание</button><p></p><a href="https://alfaglass.ru/#request">Перейти к форме заявки →</a></div></div></section>
+<section id="faq"><h2>Вопросы об окрашивании</h2>
 <details><summary>Что делать, если нужно меньше 10 м²?</summary><p>Для небольшого заказа посмотрите готовые оттенки в коллекциях <a href="https://alfaglass.ru/materialy/steklo-lacobel/">Лакобель</a> и <a href="https://alfaglass.ru/materialy/steklo-matelak/">Мателак</a>. Наличие и размеры уточнит менеджер.</p></details>
 <details><summary>Можно ли нанести рисунок?</summary><p>Для художественной окраски приложите макет с размерами и расположением цветных участков. Возможность нанесения согласуем после проверки макета.</p></details>
 <details><summary>От чего зависит стоимость?</summary><p>Для расчёта нужны вид и толщина стекла, размеры, количество деталей, цвет и требования к обработке. Для МОРУ отметьте на чертеже направление рифления.</p></details></section></main>
@@ -51,19 +86,31 @@ section+section{margin-top:48px}.grid{display:grid;grid-template-columns:repeat(
 <script>
 const el=id=>document.getElementById(id);
 const surfaces=[['Рифлёное МОРУ','Вертикальные рёбра для мебельных вставок','rib'],['Глянцевое','Гладкая поверхность для фартуков и панелей','sample'],['Матовое','Мягкое отражение для мебельных фасадов','satin'],['Декоративное','Узорчатое стекло для акцентных вставок','pattern']];
-const tones=[['Шалфей','#56746c'],['Молочный','#e5ded2'],['Терракота','#a6553f'],['Песочный','#b49a7b'],['Синий','#315772'],['Графит','#414444']];
+const tones=[['Эвкалипт','#24514f'],['Сливочный','#e5ded2'],['Терракота','#a6553f'],['Песочный','#b49a7b'],['Синий','#315772'],['Графит','#414444']];
 let surface=0,tone=0;
 function refresh(){
   document.documentElement.style.setProperty('--tone',tones[tone][1]);
-  el('front').className='pane '+surfaces[surface][2];
   el('caption').textContent=surfaces[surface][0]+' · '+tones[tone][0]+' · визуализация';
-  el('chosen').textContent='Стекло — '+surfaces[surface][0]+'. Цвет для заказа укажите отдельно по коду или образцу.';
+  el('chosen').textContent='Выбрано — '+surfaces[surface][0]+'. Цвет для заказа укажите отдельно по коду или образцу.';
   for(const [parent,index] of [['colors',tone],['textures',surface]]) [...el(parent).children].forEach((b,i)=>b.setAttribute('aria-pressed',String(i===index)));
   el('result').hidden=true;
 }
 tones.forEach(([name,c],i)=>{const b=document.createElement('button');b.title=name;b.setAttribute('aria-label',name);b.style.setProperty('--c',c);b.onclick=()=>{tone=i;refresh()};el('colors').append(b)});
 surfaces.forEach(([name,desc,cls],i)=>{const b=document.createElement('button');b.innerHTML='<span class="tile '+cls+'"></span><b>'+name+'</b><small>'+desc+'</small>';b.onclick=()=>{surface=i;refresh()};el('textures').append(b)});
-el('theme').onclick=()=>document.documentElement.classList.toggle('dark');
+function theme(dark){
+  document.documentElement.classList.toggle('dark',dark);
+  el('theme').textContent=dark?'Светлая тема':'Тёмная тема';
+}
+try{theme(localStorage.getItem('alfaglass-home-theme')==='dark')}catch{}
+el('theme').onclick=()=>{
+  const dark=!document.documentElement.classList.contains('dark');
+  theme(dark);
+  try{localStorage.setItem('alfaglass-home-theme',dark?'dark':'light')}catch{}
+};
+document.querySelectorAll('[data-choice]').forEach(button=>button.onclick=()=>{
+  surface=Number(button.dataset.choice);tone=surface===0?0:2;
+  refresh();location.hash='samples'
+});
 function calc(){
   let area=0,valid=true,lines=[];
   for(const row of el('rows').children){
@@ -75,10 +122,11 @@ function calc(){
   }
   const format=a=>(a/1e6).toLocaleString('ru-RU',{maximumFractionDigits:6})+' м²';
   el('total').textContent='Итого — '+format(area);
+  el('progress').value=area;
   el('status').textContent=!valid?'Заполните все размеры и количество целыми числами.':area<1e7?'До минимальной партии осталось '+format(1e7-area):'Минимальная площадь набрана. Размеры проверит менеджер.';
   el('brief').disabled=!valid||area<1e7;
   el('result').hidden=true;
-  return ['Покраска стекла · '+surfaces[surface][0],el('code').value.trim()?el('palette').value+' '+el('code').value.trim():'Цвет по образцу',...lines,el('total').textContent].join('\n')
+  return ['Покраска стекла · '+surfaces[surface][0],el('code').value.trim()?el('palette').value+' '+el('code').value.trim():'Цвет по образцу (ориентир — '+tones[tone][0]+')',...lines,el('total').textContent].join('\n')
 }
 function addSize(){
   const row=document.createElement('div');row.className='row';
@@ -89,6 +137,10 @@ function addSize(){
 el('order').oninput=calc;
 el('palette').onchange=()=>{el('code').value='';el('code').placeholder=el('palette').value==='RAL'?'Например, 6003':'S 3010-G10Y';calc()};
 el('add').onclick=addSize;
-el('brief').onclick=()=>{const text=calc();if(!el('brief').disabled){el('result').querySelector('pre').textContent=text;el('result').hidden=false}};
+el('brief').onclick=()=>{el('copy').textContent='Скопировать задание';const text=calc();if(!el('brief').disabled){el('result').querySelector('pre').textContent=text;el('result').hidden=false}};
+el('copy').onclick=async()=>{
+  try{await navigator.clipboard.writeText(el('result').querySelector('pre').textContent);el('copy').textContent='Скопировано'}
+  catch{el('copy').textContent='Выделите и скопируйте текст выше'}
+};
 refresh();addSize();
 </script></html>
