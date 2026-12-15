@@ -1,0 +1,14 @@
+#main.paint-page #wall{display:grid;grid-template-columns:55% 1fr;border:1px solid var(--line);border-radius:18px;overflow:hidden;background:var(--soft);align-items:center;margin-top:48px}
+#wall .shop-photo{min-width:0}
+#wall .shop-photo img{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover}
+#wall .shopCopy{padding:clamp(20px,3vw,44px)}
+#wall .shopBar{display:flex;gap:12px;padding:15px;flex-wrap:wrap}
+#main.paint-page #wall button{font-size:14px;padding:8px 11px}
+#main.paint-page #wall button[aria-pressed=true]{color:white;background:#086ca6}
+#wall .shopCopy a{font-weight:bold}
+#main.paint-page #wall ~ #order{margin-top:48px}
+@media(max-width:900px){
+  #main.paint-page #wall{grid-template-columns:1fr}
+  #wall .shopBar{gap:7px;padding:10px}
+  #main.paint-page #wall button{font-size:12px;padding:7px}
+}

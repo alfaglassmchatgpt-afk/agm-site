@@ -13,3 +13,9 @@ let content=h.match(/<main>[\s\S]*?<\/main>/)[0].replace('<main>','<main id="mai
 css+='\n#main.paint-page section+div+section{margin-top:48px}\n';
 let js=h.split('<script>')[1].split('</script>')[0].replace(/function theme\(dark\)[\s\S]*?document.querySelectorAll\('\[data-choice/,"document.querySelectorAll('[data-choice").replace('document.documentElement.style',"document.querySelector('.paint-page').style");
 for(const [f,v] of Object.entries({'paint.css':css,'paint.js':"(()=>{\n'use strict';"+js+"})();\n",'paint.html':content+'\n'}))fs.writeFileSync(dest+f,v);
+const wall='docs/drafts/paint-wall/';
+const gallery=fs.readFileSync(wall+'wall.html','utf8');
+if(!content.includes('<div id="request-preparation">'))throw Error('Missing order section');
+fs.writeFileSync(dest+'paint.html',content.replace('<div id="request-preparation">',gallery+'<div id="request-preparation">')+'\n');
+for(const asset of ['wall.css','wall.js'])fs.copyFileSync(wall+asset,dest+asset);
+// Project photographs are stored separately outside the public repository.
