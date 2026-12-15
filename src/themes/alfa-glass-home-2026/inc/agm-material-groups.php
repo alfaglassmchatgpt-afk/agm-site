@@ -181,7 +181,10 @@ function agm_material_catalog_render($html, $family = '') {
     if ($selected) { $out .= '<h1>' . esc_html($groups[$selected]['title']) . '</h1>'; }
 
     if ($family === 'steklo-matelak') { $out .= '<p>Ищете матовое зеркало со световым отливом? <a href="' . esc_url(home_url('/materialy/matovye-zerkala/')) . '">Матовые зеркала Matelac Silver →</a></p>'; }
-    $out .= '<label class="gc-search">' . ($selected ? 'Найти в этой группе' : 'Найти среди всех материалов') . '<input id="material-search" type="search" placeholder="Например: Moru, бронза, рифлёное"></label>';
+    $show_search = $selected !== 'okrashennoe-steklo' || isset($families[$family]);
+    if ($show_search) {
+        $out .= '<label class="gc-search">' . ($selected ? 'Найти в этой группе' : 'Найти среди всех материалов') . '<input id="material-search" type="search" placeholder="Например: Moru, бронза, рифлёное"></label>';
+    }
 
     $out .= '<div class="gc-category-grid"' . ($selected ? ' hidden' : '') . '>';
 
@@ -203,7 +206,10 @@ function agm_material_catalog_render($html, $family = '') {
 
     }
 
-    $out .= '</div><p id="material-count" aria-live="polite"></p>';
+    $out .= '</div>';
+    if ($show_search) {
+        $out .= '<p id="material-count" aria-live="polite"></p>';
+    }
 
     $out .= '<a class="gc-back" href="' . esc_url($family ? agm_material_group_url('okrashennoe-steklo') : home_url('/materialy/')) . '"' . ($selected ? '' : ' hidden') . '>← ' . ($family ? 'Окрашенное стекло' : 'Все группы материалов') . '</a>';
 
