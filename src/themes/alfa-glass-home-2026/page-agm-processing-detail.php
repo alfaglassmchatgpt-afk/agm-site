@@ -4,6 +4,15 @@ defined('ABSPATH') || exit;
 $dir=get_template_directory(); $uri=get_template_directory_uri();
 $pid=get_queried_object_id();
 $description=get_post_meta($pid,'_yoast_wpseo_metadesc',true);
+$paint_path='/agm-paint-20261215';
+$paint=is_page('okrashivanie-stekla') && is_readable($dir.$paint_path.'/paint.html');
+if ($paint) {
+    $paint_title='Покраска стекла по RAL и NCS на заказ в Москве — ALFAGLASS';
+    $description='Окрашивание гладкого, матового и рифлёного стекла МОРУ по RAL и NCS для мебели и стеновых панелей. Партии от 10 м². Москва и Московская область.';
+    foreach (['pre_get_document_title','wpseo_title'] as $hook) {
+        add_filter($hook,static function() use ($paint_title){return $paint_title;},1000);
+    }
+}
 add_filter('pre_get_document_title',function()use($pid){return get_the_title($pid).' — ALFAGLASS';},999);
 add_filter('wpseo_title',function()use($pid){return get_the_title($pid).' — ALFAGLASS';},999);
 add_filter('wpseo_metadesc',function()use($description){return $description;},999);
@@ -24,9 +33,17 @@ $replace=['__AGM_HOME__'=>esc_url(home_url('/')),'__AGM_ASSETS__'=>esc_url($uri.
 <?php wp_head(); ?>
 <link rel="stylesheet" href="<?php echo esc_url($uri.'/agm-homepage/css/style.css'); ?>">
 <link rel="stylesheet" href="<?php echo esc_url($uri.'/agm-processing-pages/style.css?v=20261019'); ?>">
+<?php if ($paint): ?>
+<link rel="stylesheet" href="<?php echo esc_url($uri.$paint_path.'/paint.css'); ?>">
+<script src="<?php echo esc_url($uri.$paint_path.'/paint.js'); ?>" defer></script>
+<?php endif; ?>
 </head><body class="designers-page" id="top"><?php wp_body_open(); ?><a class="skip-link" href="#main">Перейти к содержанию</a>
 <?php echo strtr(($sprite[0]??'').$nav,$replace); ?>
+<?php if ($paint): ?>
+<?php echo str_replace('__PAINT__',esc_url($uri.$paint_path),file_get_contents($dir.$paint_path.'/paint.html')); ?>
+<?php else: ?>
 <?php echo strtr(get_post_field('post_content',$pid),$replace); ?>
+<?php endif; ?>
 <?php echo strtr($foot,$replace); ?>
 <script src="<?php echo esc_url($uri.'/agm-glass/app.js'); ?>" defer></script>
 <?php wp_footer(); ?></body></html>
