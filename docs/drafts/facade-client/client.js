@@ -2,13 +2,13 @@ export function install({project,validate,glasses,colors,profiles,assemblyLabel,
  const $=s=>document.querySelector(s);
  const custom=$('#custom-hinge-wrap');
  if(custom){
-  const label=custom.querySelector('label'),title=document.createElement('div');
-  title.className='kf-model-title';
+  const label=custom.querySelector('label'),row=document.createElement('div');
+  row.className='kf-model-row';
   label.htmlFor='custom-hinge';
   const input=label.querySelector('input');
-  label.before(title);
-  title.append(label);
-  title.after(input);
+  label.after(row);
+  row.append(input);
+
   const info=document.createElement('button'),tip=document.createElement('div');
   info.type='button';
   info.textContent='i';
@@ -17,19 +17,19 @@ export function install({project,validate,glasses,colors,profiles,assemblyLabel,
   tip.setAttribute('role','tooltip');
   tip.textContent='Предварительно — 420 ₽ за одну присадку. Окончательную стоимость присадок определим после получения схемы петли.';
   info.setAttribute('aria-describedby',tip.id);
-  title.append(info);
-  title.after(tip);
+  row.append(info);
+  row.after(tip);
   const show=visible=>{tip.hidden=!visible;info.setAttribute('aria-expanded',String(visible))};
   show(false);
   let pinned=false;
   const close=()=>{pinned=false;show(false)};
   info.onpointerenter=e=>{if(e.pointerType==='mouse')show(true)};
-  title.onpointerleave=()=>{if(!pinned&&!info.matches(':focus-visible'))show(false)};
+  info.onpointerleave=()=>{if(!pinned&&!info.matches(':focus-visible'))show(false)};
   info.onfocus=()=>show(true);
   info.onblur=close;
   info.onclick=()=>{pinned=!pinned;show(pinned)};
   info.onkeydown=e=>{if(e.key==='Escape')close()};
-  document.addEventListener('pointerdown',e=>{if(!title.contains(e.target))close()});
+  document.addEventListener('pointerdown',e=>{if(!row.contains(e.target))close()});
   $('#drilling-type')?.addEventListener('change',close);
  }
  const phone=$('.public-header-phone');
@@ -51,9 +51,9 @@ export function install({project,validate,glasses,colors,profiles,assemblyLabel,
  const box=document.createElement('div');
  box.id='client-price';
  box.innerHTML=`<style>
- .kf-model-title{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
- .kf-model-title label{margin:0;min-width:0}
- .kf-model-title button{display:inline-grid;place-items:center;flex:0 0 22px;width:22px;height:22px;min-height:0;min-width:0;padding:0;margin:0;border:1px solid currentColor;border-radius:50%;background:var(--soft);color:var(--ink);font:bold 15px/1 Georgia,serif;cursor:pointer}
+ #custom-hinge-wrap .kf-model-row{display:grid;grid-template-columns:minmax(0,1fr) 22px;gap:9px;align-items:center;width:100%;min-width:0}
+ #custom-hinge-wrap #custom-hinge{margin:0;min-width:0;width:100%;box-sizing:border-box}
+ #custom-hinge-wrap .kf-model-row button{position:static;transform:none;box-sizing:border-box;display:inline-grid;place-items:center;flex:0 0 22px;width:22px;height:22px;min-height:0;min-width:0;padding:0;margin:0;border:1px solid currentColor;border-radius:50%;background:var(--soft);color:var(--ink);font:bold 15px/1 Georgia,serif;cursor:pointer}
  #kf-model-price{margin:6px 0;padding:9px 11px;background:var(--soft);color:var(--ink);border-radius:8px;font-size:13px;line-height:1.45;overflow-wrap:anywhere}
  #kf-model-price[hidden]{display:none}
  #facade-company{display:flex;align-items:center;justify-content:center;gap:10px;margin:10px auto 0;color:var(--ink);font-size:13px;font-weight:600}

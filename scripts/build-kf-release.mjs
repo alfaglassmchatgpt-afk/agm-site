@@ -32,10 +32,10 @@ app=replace(app,'const v=baseValidate(c);',"const v=baseValidate(c);if(concealed
 app=replace(app,"s.hinge=defaultHinge(p);if(p.series==='MF-20')","if(concealed(s)){s.drillingType='auto';s.hinges=[100,s.h-100];}s.hinge=defaultHinge(p);if(p.series==='MF-20')");
 app=replace(app,'connectFacadeQuote(project,confirmation,quote)','connectFacadeQuote(project,confirmation,quote,{explicitCart:!publicMirrorMode})');
 app=app.replace('из «Моего расчёта»','из корзины');
-app+="\nif(!publicMirrorMode){const {install}=await import('./facade-client.js?v=20261216-info');install({project,validate,glasses,colors,profiles,assemblyLabel,quote,facadeEntry,activate,confirmation})}";
+app+="\nif(!publicMirrorMode){const {install}=await import('./facade-client.js?v=20261216-inline');install({project,validate,glasses,colors,profiles,assemblyLabel,quote,facadeEntry,activate,confirmation})}";
 write(dir+'app-kf.js',app);
 write(dir+'facade-client.js',replace(read('docs/drafts/facade-client/client.js'),'/preview-price','/wp-json/agm-facades/v1/price'));
-const index=replace(replace(baseline,'app.js?v=20261207-mirror-prices','app-kf.js?v=20261216-info'),'quote-ui.js?v=20261207-submit','quote-ui-kf.js?v=20261216');
+const index=replace(replace(baseline,'app.js?v=20261207-mirror-prices','app-kf.js?v=20261216-inline'),'quote-ui.js?v=20261207-submit','quote-ui-kf.js?v=20261216');
 write(dir+'index.html',replace(index,'Добавить в мой расчёт','Добавить в корзину'));
 write('mu-plugins/agm-facade-retail.php',read(root+'agm-facade-retail.php'));
 write('mu-plugins/agm-facade-pricing.php',read('src/mu-plugins/agm-facade-pricing.php'));
