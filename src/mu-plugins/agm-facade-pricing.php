@@ -48,7 +48,7 @@ function agm_kf_unit($c,$d,$rate) {
     foreach (['w','h'] as $k) if (!is_int($c[$k]??null)||$c[$k]<200||$c[$k]>6000) return null;
     $w=$c['w'];$h=$c['h'];$id=$c['profile'];$p=$d['profiles'][$id]??null;
     $hinges=$c['hinges']??null;$qty=$c['suppliedHingeCount']??0;
-    if (!$p||!is_array($hinges)||count($hinges)>100||!is_int($qty)||$qty<0||$qty>100||($c['hinge']??'')==='custom') return null;
+    if (!$p||!is_array($hinges)||count($hinges)>100||!is_int($qty)||$qty<0||$qty>100) return null;
     $rail=function($key,$parts,$whole=false,$grip=null) use ($d,$c,$rate){
         return agm_kf_rail($d['stocks'][$key.'|'.$c['color']]??[],$parts,$whole,$grip,$rate,$d['factor']);
     };
@@ -66,11 +66,12 @@ function agm_kf_unit($c,$d,$rate) {
         $rows[]=[$qty,$hinge*$rate];
     }
     $drill=$c['drillingType']??'auto';
-    if ($drill==='custom') return null;
     if (count($hinges)&&$c['hinge']!=='none'&&$drill!=='none') {
-        if ($drill==='auto'||!$drill) $drill=$c['hinge']==='mf20'?'mf20':'cup35';
-        if (!isset($d['drill'][$drill])) return null;
-        $rows[]=[count($hinges),$d['drill'][$drill]];
+        // Most named drillings also use the generic "custom" hinge geometry.
+        if ($drill==='auto'||$drill==='custom'||!$drill) $drill='cup35';
+        if (!isset($d['drill'][$drill],$d['drill']['cup35'])||$drill==='suspension') return null;
+        $multiple=in_array($drill,['aero','salice','secret'],true)?2:1;
+        $rows[]=[count($hinges),$d['drill']['cup35']*$multiple];
     }
     if ($c['glass']!=='none') {
         $glass=$d['glass'][$c['glass']]??null;
