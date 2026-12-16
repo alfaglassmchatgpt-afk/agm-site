@@ -16,7 +16,9 @@ for (const framedMirror of [false, true]) {
     framedMirror, scene: {}, s: {view:'3d', w:350, h:800},
     orbit: {update() {}}, model: {getObjectByName() {}},
     camera: {near:5, far:50000},
-    renderer: {render() { frames++; }},
+    document: {hidden:false}, productDrag:null,
+    light: {shadow:{mapSize:{x:2048,setScalar(size){this.x=size}},radius:1}},
+    renderer: {shadowMap:{},render() { frames++; }},
     build() { builds++; },
     requestAnimationFrame: callback => queue.push(callback)
   };
@@ -42,5 +44,13 @@ for (const framedMirror of [false, true]) {
   context.invalidate();
   queue.shift()();
   assert.deepEqual([builds, frames, queue.length], [2, 3, 0]);
+  context.productDrag = {};
+  context.invalidateShadows();
+  queue.shift()();
+  assert.equal(context.light.shadow.mapSize.x,1024);
+  context.productDrag = null;
+  context.invalidateShadows();
+  queue.shift()();
+  assert.equal(context.light.shadow.mapSize.x,2048);
 }
 console.log('PASS desktop frame scheduling');

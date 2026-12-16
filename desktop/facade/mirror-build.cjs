@@ -13,27 +13,47 @@ exports.extend=function(app){
  replace('const env=studioEnvironment(renderer);scene.environment=env.texture;','if(!framedMirror)scene.environment=studioEnvironment(renderer).texture;');
  replace('for(const [x,w,color] of','if(!framedMirror)for(const [x,w,color] of');
  replace('innerWidth>900?2:Math.min(devicePixelRatio,1.5)','Math.min(devicePixelRatio||1,innerWidth>900?2:1.5)');
- replace('function fit(){','function fit(){invalidate();');
- replace('productGroup?.quaternion.copy(productRotation);','productGroup?.quaternion.copy(productRotation);invalidate();');
+ replace('function fit(){',`function fit(){
+  const damping=orbit.enableDamping;
+  orbit.enableDamping=false;orbit.update();orbit.enableDamping=damping;
+  invalidate();`);
+ replace('productGroup?.quaternion.copy(productRotation);','productGroup?.quaternion.copy(productRotation);invalidateShadows();');
+ replace('productDrag=null;orbit.enabled=true;', 'productDrag=null;orbit.enabled=true;invalidateShadows();');
  replace('build();drawing();','requestBuild();if(s.view==="drawing")drawing();');
  replace('\n build();\n}', '\n requestBuild();\n}');
  replace('renderer.setAnimationLoop(()=>{orbit.update();',`
 let pendingFrame=0,needsBuild=false;
+const fullSize=light.shadow.mapSize.x,fullRadius=light.shadow.radius;
+let shadowsDirty=true;
+function invalidateShadows(){shadowsDirty=true;invalidate()}
 function invalidate(){
- if(!pendingFrame)pendingFrame=requestAnimationFrame(drawFrame);
+ if(!pendingFrame&&!document.hidden)pendingFrame=requestAnimationFrame(drawFrame);
 }
 function requestBuild(){needsBuild=true;invalidate()}
 function drawFrame(){
  pendingFrame=0;
- if(s.view==='drawing'||(framedMirror&&!scene.environment))return;
+ if(document.hidden||s.view==='drawing'||(framedMirror&&!scene.environment))return;
  if(needsBuild){
   needsBuild=false;
   if(![s.w,s.h].every(n=>Number.isInteger(n)&&n>=200&&n<=6000))return;
-  build();
+  build();shadowsDirty=true;
  }
  orbit.update();`);
- replace('renderer.render(scene,camera);});',`renderer.render(scene,camera);}
+ replace('renderer.render(scene,camera);});',`
+ const shadow=light.shadow,size=productDrag?fullSize/2:fullSize;
+ if(shadow.mapSize.x!==size){
+  shadow.mapSize.setScalar(size);
+  shadow.map?.setSize(size,size);
+  shadow.mapPass?.setSize(size,size);
+  shadow.radius=fullRadius*size/fullSize;
+  shadowsDirty=true;
+ }
+ renderer.shadowMap.autoUpdate=shadowsDirty;
+ try{renderer.render(scene,camera);shadowsDirty=false}
+ finally{renderer.shadowMap.autoUpdate=true}
+}
 orbit.addEventListener('change',invalidate);
+document.addEventListener('visibilitychange',invalidate);
 surface.addEventListener('webglcontextrestored',requestBuild);
 window.addEventListener('pageshow',invalidate);
 const previousLoad=T.DefaultLoadingManager.onLoad;
