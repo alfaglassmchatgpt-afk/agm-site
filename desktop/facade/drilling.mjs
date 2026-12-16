@@ -10,17 +10,21 @@ export const drillingTypes=[
  ['helios','Присадка под петлю HELIOS'],
  ['hettich8638','Присадка под петлю Hettich Sensys 8638'],
  ['makmart','Присадка под петлю MAKMART Корсо / Corso'],
- ['mf20','Присадка под петлю MODUS MF20',true],
+ ['mf20','Присадка под петлю MODUS MF20'],
  ['salice','Присадка под петлю Salice Air',true],
  ['secret','Присадка под петлю SECRET MAXI',true],
  ['sensys8661','Присадка под петлю Sensys 8661']
 ].map(([id,name,special=false])=>({id,name,special}));
 export function drillingService(choice,config,rules){
  if(choice.drillingType==='none')return {name:'Без присадок',quantity:0,price:0};
- const type=drillingTypes.find(t=>t.id===choice.drillingType);
+ const selected=choice.drillingType||'auto';
+ const automatic=selected==='auto';
+ const id=automatic?(config.drillingType||config.hingeAdviceDrilling||config.hinge):selected;
+ if(id==='none')return {name:'Без присадок',quantity:0,price:0};
+ const type=drillingTypes.find(t=>t.id===id);
  const quantity=choice.drillingQuantity??config.hinges.length;
  if(!Number.isInteger(quantity)||quantity<0||quantity>100)throw Error('Количество присадок: целое число от 0 до 100');
- if(choice.drillingType&&choice.drillingType!=='auto'&&!type)throw Error('Неизвестный тип присадки');
- const special=type?type.special:choice.specialDrilling||config.hinge==='mf20';
- return {name:type?.name||'Присадка под петли',quantity,price:special?rules.specialDrilling:rules.drilling};
+ if(!automatic&&id!=='custom'&&!type)throw Error('Неизвестный тип присадки');
+ const special=type?type.special:automatic&&choice.specialDrilling===true;
+ return {name:type?.name||'Присадка под петли',quantity,price:rules.drilling*(special?2:1)};
 }

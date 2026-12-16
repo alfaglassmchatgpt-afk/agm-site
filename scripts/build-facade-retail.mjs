@@ -23,7 +23,7 @@ for(const p of profiles){
 }
 for(const [k,id] of Object.entries({'Прозрачный':258,'Серый':259,'Чёрный':260,special:261}))d.seals[k]=component('facade-'+id);
 for(const x of catalog.items.filter(x=>/^hinge-\d+$/.test(x.id)&&Number.isFinite(x.usd)))d.hinges[x.id]=rate(x,r.hingeFactor/(x.pack||1));
-for(const t of drillingTypes)d.drill[t.id]=t.special?r.specialDrilling:r.drilling;
+for(const t of drillingTypes)d.drill[t.id]=r.drilling*(t.special?2:1);
 for(const [id,code] of Object.entries(catalog.materialMap)){
  const m=catalog.glass.items.find(x=>x.code===code&&x.enabled&&x.kind==='material');
  if(m?.priceKopecks==null)continue;
