@@ -96,6 +96,32 @@ export function install({project,validate,glasses,colors,profiles,assemblyLabel,
  cartNote.textContent=notice;
  cartNote.style.fontSize='14px';
  const cartTotal=document.createElement('strong');
+ cartTotal.setAttribute('aria-live','polite');
+ cartTotal.style.cssText='display:block;border-top:2px solid var(--line);padding:14px 0 0;font-size:19px';
+ const list=drawer.querySelector('.quote-top').nextElementSibling;
+ let units=null;
+ function showRowPrices(){
+  const groups=window.AGMQuoteStore.groupFacades(quote.store.all());
+  list.querySelectorAll('.quote-item').forEach((row,index)=>{
+   const item=groups[index];
+   if(item?.type!=='facade'||item.data.config.productKind==='framed-mirror')return;
+   let line=row.querySelector('.kf-line-price');
+   if(!line){
+    line=document.createElement('div');
+    line.className='kf-line-price';
+    line.style.cssText='display:flex;justify-content:space-between;align-items:center;gap:4px 12px;flex-wrap:wrap;background:var(--soft);color:var(--ink);border-radius:8px;padding:9px 12px;margin:9px 0;font-size:14px';
+    row.querySelector('details').before(line);
+   }
+   const unit=units?.get(item.id);
+   if(!unit){line.textContent=units?'Стоимость уточнит менеджер':'Рассчитываем стоимость…';return}
+   const sum=document.createElement('strong');
+   sum.style.fontSize='17px';
+   sum.textContent=money(unit*item.quantity);
+   line.replaceChildren(item.quantity+' шт. × '+money(unit),sum);
+  });
+ }
+ // Opening the drawer rebuilds the list even when the quote has not changed.
+ new MutationObserver(showRowPrices).observe(list,{childList:true});
  drawer.querySelector('.quote-actions').before(cartTotal,cartNote);
  drawer.setAttribute('aria-label','Корзина');
  drawer.querySelector('h2').textContent='Корзина';
@@ -163,12 +189,17 @@ export function install({project,validate,glasses,colors,profiles,assemblyLabel,
   box.querySelector('[data-go="#glass-categories"]').textContent=c.glass==='none'?'Выбрать стекло':'Изменить стекло';
   out('unit','…');out('total','…');out('list','');
   const cart=cartState();
+  units=null;
+  showRowPrices();
   const stop=msg=>{out('unit','—');out('total',msg)};
   timer=setTimeout(async()=>{
-   if(cart.length)priceRows(cart.map(e=>e.data)).then(prices=>{
+   if(cart.length)quote.getFacadeEstimate(cart).then(estimate=>{
     if(ver!==version)return;
+    units=estimate.units;
+    showRowPrices();
+    const prices=cart.map(e=>units.get(e.id));
     const total=prices.every(Boolean)?money(cart.reduce((n,e,j)=>n+prices[j]*qty(e.data),0)):'По запросу';
-    cartTotal.textContent='Фасады · предварительно '+total;
+    cartTotal.textContent='Итого по фасадам · '+total;
     open.textContent+=' · '+total;
    }).catch(()=>{if(ver===version)cartTotal.textContent='Стоимость фасадов по запросу'});
    if(items.some(i=>validate(i.config).errors.length))return stop('Проверьте параметры');

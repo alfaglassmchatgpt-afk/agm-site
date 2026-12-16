@@ -1,5 +1,7 @@
 # Резервные копии dev-ВМ
 
+2026-12-16 — БС, корзина фасадов. Показаны количество, цена за штуку, сумма позиции и итог по фасадам. Проверены группировка и удаление локально, сумма позиции и итог на сайте. Сверенные копии index.html, app-kf.js и facade-client.js сохранены локально вне Git в .local/kf-release/before (cart-index.html, cart-app-kf.js, facade-client-cart.js).
+
 2026-12-16 — Общая РФ Windows 0.1.81-20261216-drilling. В сборке 0.1.81 заменён только drilling.mjs, двойная ставка АЭРО, Salice Air и SECRET MAXI. Проверены ASAR, PrepareOnly, расчёт зеркал и фасадов. Для отката вернуть версию 0.1.81-20261210 в release.json.
 
 2026-12-16 — БС и локальный предпросмотр КФ. Присадки с геометрией custom включены в расчёт, двойной тариф только для АЭРО, Salice Air и SECRET MAXI. 76 проверок на сайте без расхождений. Для отката восстановить mu-plugins/agm-facade-pricing.php из .local/kf-release/before/agm-facade-pricing.php. РФ не меняли.
