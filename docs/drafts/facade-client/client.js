@@ -107,7 +107,7 @@ export function install({project,validate,glasses,colors,profiles,assemblyLabel,
   const label=saved?'В корзине ✓':editing?'Обновить в корзине':group.length>1?'Пару в корзину':'В корзину';
   for(const btn of [add,send,rail].filter(Boolean)){
    btn.disabled=!valid||saved;
-   btn.textContent=btn===rail&&editing&&!saved?'Обновить':label;
+   btn.textContent=btn===send&&!saved&&!editing?'Добавить в корзину':btn===rail&&editing&&!saved?'Обновить':label;
   }
   next.hidden=!saved||project.items.length!==1;
   add.hidden=!next.hidden;
