@@ -21,7 +21,7 @@ export async function installDesktop({project,state,activate,update,validate,fac
  header.replaceChildren(brand,title,pill,theme);intro.replaceChildren(header);
  $('#desktop-catalog')?.remove();document.querySelectorAll('a[href*="fasadnye-profili"]').forEach(a=>a.remove());
  let meta=JSON.parse(localStorage.getItem('alfa-desktop-meta')||'{}');
- function syncOrderDate(){const today=new Date();const date=[today.getFullYear(),String(today.getMonth()+1).padStart(2,'0'),String(today.getDate()).padStart(2,'0')].join('-');if(meta.orderDate!==date){meta.orderDate=date;localStorage.setItem('alfa-desktop-meta',JSON.stringify(meta));}$('#desktop-order-date').value=date;}
+ function syncOrderDate(){const today=new Date();const date=[today.getFullYear(),String(today.getMonth()+1).padStart(2,'0'),String(today.getDate()).padStart(2,'0')].join('-');if(meta.orderDate!==date){meta.orderDate=date;document.dispatchEvent(new Event('rf-order-day-changed'));localStorage.setItem('alfa-desktop-meta',JSON.stringify(meta));}if($('#desktop-order-date').value!==date)$('#desktop-order-date').value=date;}
  syncOrderDate();setInterval(syncOrderDate,1000);window.addEventListener('focus',syncOrderDate);document.addEventListener('visibilitychange',syncOrderDate);
  for(const [id,key] of [['customer','customer'],['phone','phone'],['source','source'],['order-date','orderDate'],['comment','comment']])$('#desktop-'+id).value=meta[key]||'';
  localStorage.setItem('alfa-desktop-meta',JSON.stringify(meta));

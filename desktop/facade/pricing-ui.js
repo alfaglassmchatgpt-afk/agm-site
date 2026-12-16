@@ -61,6 +61,8 @@ document.querySelector('#rf-drilling-type').innerHTML='<option value="auto">По
  const missingRate=()=>!Number.isFinite(settings.rate)||settings.rate<=0;
  function focusRate(){const input=document.querySelector('#rf-usd-rate');if(!input)return;input.scrollIntoView({behavior:'smooth',block:'center'});input.focus({preventScroll:true});input.select();}
  let rendering=false;
+ let signature='',timer,waiting=false;
+ const projectKey=()=>JSON.stringify([project.activeId,project.items]);
  function render(){if(rendering)return;rendering=true;try{
   if(rateDay!==today()){rateDay=today();settings.rate=null;saveSessionRate(sessionStorage,rateDay,settings.date,null);}
   if(orderNavigation)selected=project.activeId;
@@ -86,7 +88,7 @@ document.querySelector('#rf-drilling-type').innerHTML='<option value="auto">По
   rateField.onclick=async e=>{if(!e.target.closest('[data-cbr]'))return;e.preventDefault();try{await window.alfaDesktop.cbr();}catch(err){alert('Не удалось открыть сайт ЦБ РФ: '+err.message);}};
   const settingsControls=section.querySelector('.rf-price-settings'),settingsNote=settingsControls.nextElementSibling;
   const settingsPanel=document.createElement('details');settingsPanel.className='rf-settings-panel';settingsPanel.dataset.priceBlock='settings';settingsPanel.open=!!openBlocks.settings;settingsPanel.innerHTML='<summary>Настройки расчёта и прайсы</summary>';settingsPanel.append(settingsControls,settingsNote);section.append(settingsPanel);
- }finally{rendering=false;}}
+ }finally{rendering=false;signature=projectKey();waiting=false;}}
  section.addEventListener('toggle',e=>{if(e.target.dataset.priceBlock)openBlocks[e.target.dataset.priceBlock]=e.target.open;},true);
  section.onchange=e=>{const t=e.target;if(t.hasAttribute('data-facade-select')){if(orderNavigation){orderNavigation.open(t.value);render();return;}selected=t.value;render();return;}if(t.dataset.setting){if(t.dataset.setting==='date'&&t.value!==settings.date){settings.rate=null;saveSessionRate(sessionStorage,today(),t.value,null);}settings[t.dataset.setting]=t.type==='number'?Number(t.value):t.value;}
   if(t.dataset.choice){if(t.type==='number'&&!t.checkValidity()){t.reportValidity();return;}const id=t.closest('[data-facade]').dataset.facade;choices[id]||={};if(t.dataset.choice==='smallAreaFactor'||t.dataset.choice.startsWith('size'))delete overrides[id+':glass'];if(t.dataset.choice==='drillingType')delete overrides[id+':drilling'];choices[id][t.dataset.choice]=t.type==='checkbox'?t.checked:t.type==='number'?(t.value===''?undefined:Number(t.value)):t.value;if(['glass','edge'].includes(t.dataset.choice))syncLinkedFillings(project.items,choices,overrides,{id,key:t.dataset.choice,value:t.value});}
@@ -104,6 +106,16 @@ document.querySelector('#rf-drilling-type').innerHTML='<option value="auto">По
   if(t.hasAttribute('data-stock')){const key=t.closest('[data-group]').dataset.group,[article,color]=key.split('|'),single=result.plans.find(x=>x.key===key)?.single;
    const v=await askFields('Закупочная длина '+article,[{key:'length',label:'Длина доступного хлыста, мм',type:'number'},{key:'usd',label:'Цена хлыста USD до скидки',type:'number'},...(single?[{key:'gripCenter',label:'Центр заводского хвата от начала хлыста, мм',type:'number'}]:[])]);if(!v)return;const length=Number(v.length),usd=Number(v.usd);if(!Number.isFinite(length)||length<=0||!Number.isFinite(usd)||usd<=0)return;settings.stocks[key]||=catalog.items.filter(x=>x.article===article&&x.color===color&&x.length);settings.stocks[key].push({id:crypto.randomUUID(),article,color,length,usd,gripCenter:single?Number(v.gripCenter):undefined});}
   persist();render();};
- let signature='';setInterval(()=>{const next=JSON.stringify([project.activeId,project.items]);if((next!==signature||rateDay!==today())&&!section.contains(document.activeElement)&&document.activeElement?.id!=='rf-usd-rate'){signature=next;render();}},1200);render();if(missingRate())requestAnimationFrame(focusRate);
+ function refreshChanged(){
+  if(section.contains(document.activeElement)||document.activeElement?.id==='rf-usd-rate'){waiting=true;return}
+  waiting=false;
+  if(rateDay!==today()||projectKey()!==signature)render();
+ }
+ function schedule(){clearTimeout(timer);timer=setTimeout(refreshChanged,100)}
+ for(const name of ['agm-model-updated','rf-facade-activated','rf-order-day-changed'])document.addEventListener(name,schedule);
+ document.addEventListener('focusout',()=>{if(waiting)schedule()});
+ document.querySelector('#facade-name').addEventListener('input',schedule);
+ window.addEventListener('focus',schedule);
+ render();if(missingRate())requestAnimationFrame(focusRate);
  return {resetOrder(){choices={};overrides={};settings.extraRows=[];persist();},setOrderNavigation(value){orderNavigation=value;render();},refresh(){render();},restoreFacade(id,savedChoices,savedOverrides){if(savedChoices){choices[id]=structuredClone(savedChoices);for(const key of Object.keys(overrides))if(key.startsWith(id+':')||key.startsWith('profile:'))delete overrides[key];Object.assign(overrides,structuredClone(savedOverrides||{}));persist();render();}},show(){if(missingRate())focusRate();else section.scrollIntoView({behavior:'smooth'});},resetFacade(id){delete choices[id];for(const key of Object.keys(overrides))if(key.startsWith(id+':'))delete overrides[key];persist();render();},snapshot(){render();return {enabled:true,settings:structuredClone(settings),overrides:structuredClone(overrides),choices:structuredClone(choices),catalog:structuredClone(catalog),result};}};
 }
