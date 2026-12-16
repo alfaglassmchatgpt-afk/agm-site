@@ -2,9 +2,26 @@ export function install({project,validate,glasses,colors,profiles,assemblyLabel}
  const $=s=>document.querySelector(s);
  const phone=$('.public-header-phone');
  if(phone?.textContent.includes('__HEADER'))phone.replaceWith('Предпросмотр');
+ const company=document.createElement('label');
+ company.id='facade-company';
+ company.innerHTML='<span>Название компании</span><input type="text" maxlength="180" autocomplete="off" placeholder="Необязательно">';
+ $('.public-config-header .intro').append(company);
+ const field=company.querySelector('input');
+ const companyKey='agm.facade.company';
+ try{field.value=sessionStorage.getItem(companyKey)??''}catch{}
+ field.addEventListener('input',()=>{
+  try{
+   if(field.value.trim())sessionStorage.setItem(companyKey,field.value);
+   else sessionStorage.removeItem(companyKey);
+  }catch{field.placeholder='Хранение в браузере отключено'}
+ });
  const box=document.createElement('div');
  box.id='client-price';
  box.innerHTML=`<style>
+ #facade-company{display:flex;align-items:center;justify-content:center;gap:10px;margin:10px auto 0;color:var(--ink);font-size:13px;font-weight:600}
+ #facade-company input{width:240px;min-width:0;margin:0;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font-size:15px}
+ #facade-company input:focus{outline:2px solid var(--blue);outline-offset:1px}
+ @media(max-width:1100px){#facade-company{flex-direction:column;gap:5px}#facade-company input{width:min(100%,340px);font-size:16px}}
  #client-price{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 16px;margin:0 0 10px;color:var(--ink);line-height:1.45}
  #client-price .cp-main{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
  #client-price .cp-main>div:first-child{flex:1 1 200px}
