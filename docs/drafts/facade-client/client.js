@@ -1,4 +1,4 @@
-export function install({project,validate,glasses,colors,profiles,assemblyLabel}){
+export function install({project,validate,glasses,colors,profiles,assemblyLabel,quote,facadeEntry,activate,confirmation}){
  const $=s=>document.querySelector(s);
  const phone=$('.public-header-phone');
  if(phone?.textContent.includes('__HEADER'))phone.replaceWith('Предпросмотр');
@@ -30,6 +30,9 @@ export function install({project,validate,glasses,colors,profiles,assemblyLabel}
  #client-price .cp-total{background:var(--soft);border-radius:10px;padding:6px 16px;color:var(--blue)}
  #client-price .cp-actions{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
  #client-price button{font-size:13px;font-weight:600;min-height:32px;padding:6px 10px;color:var(--blue);background:var(--card);border:1px solid var(--line)}
+ #client-price [data-cart]{background:#006b78;color:white;border-radius:9px;min-height:40px;padding:8px 18px}
+ #client-price [data-cart]:disabled{background:var(--soft);color:var(--ink)}
+ #client-price [data-cart-note]{margin-top:5px}
  #client-price button:hover{border-color:var(--blue)}
  #client-price summary{cursor:pointer;color:var(--blue);font-weight:600}
  #client-price details{font-size:13px}
@@ -41,14 +44,14 @@ export function install({project,validate,glasses,colors,profiles,assemblyLabel}
  @media(max-width:900px){
   #client-price .cp-actions{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
   #client-price button{font-size:12px;padding:4px;line-height:1.15}
-  #client-price .cp-actions button:last-child{grid-column:1/-1}
+  #client-price .cp-actions [data-all],#client-price .cp-actions button:last-child{grid-column:1/-1}
   #cp-return:not([hidden]){display:block;position:fixed;bottom:15px;left:10px;z-index:20;background:var(--card);border:1px solid var(--blue);color:var(--blue);font-size:13px;font-weight:bold;padding:11px 12px;border-radius:20px;box-shadow:0 3px 10px #0002;max-width:45vw}
  }
  </style>
  <div class="cp-main"><div><div data-title></div><small data-fill></small></div>
  <div><small>За 1 шт.</small><b data-unit></b></div>
- <div class="cp-total"><small data-count></small><b data-total aria-live="polite"></b></div></div>
- <div class="cp-actions"><button data-go="#width">Размеры</button><button data-go="#profile-series">Профиль</button><button data-go="#colors">Цвет</button><button data-go="#glass-categories">Выбрать стекло</button><button data-go="#drilling-type">Присадки</button><button data-go="#supplied-hinge">Петли</button><button data-go="#confirm-project">К оформлению ↓</button></div>
+ <div class="cp-total"><small data-count></small><b data-total aria-live="polite"></b></div><button data-cart>В корзину</button><button data-next hidden>Следующий фасад</button></div><small data-cart-note role="status"></small>
+ <div class="cp-actions"><button data-go="#width">Размеры</button><button data-go="#profile-series">Профиль</button><button data-go="#colors">Цвет</button><button data-go="#glass-categories">Выбрать стекло</button><button data-go="#drilling-type">Присадки</button><button data-go="#supplied-hinge">Петли</button><button data-all>Весь проект в корзину</button><button data-open>Корзина</button></div>
  <div class="cp-info"><details><summary>Что входит в стоимость</summary><div data-list></div>Включены сборка и упаковка. Для фасадов со стеклом учтена резка. Самовывоз со склада ООО «АГМ» в Видном.</details>
  <small data-note>Цена предварительная и зависит от курса доллара на день покупки.</small></div>`;
  $('.preview-card').before(box);
@@ -63,12 +66,76 @@ export function install({project,validate,glasses,colors,profiles,assemblyLabel}
  const money=n=>n.toLocaleString('ru-RU')+' ₽';
  $('#add-facade').textContent='+ Ещё фасад';
  if($('#rf-view-add'))$('#rf-view-add').textContent='Ещё фасад';
- for(const btn of box.querySelectorAll('button'))btn.onclick=()=>{
+ for(const btn of box.querySelectorAll('[data-go]'))btn.onclick=()=>{
   const node=$(btn.dataset.go);
   (node.closest('section')||node).scrollIntoView({block:'center'});
   const target=node.matches('input,select,button')?node:node.querySelector('button');
   target?.focus({preventScroll:true});
  };
+ const add=$('[data-cart]'),all=$('[data-all]'),open=$('[data-open]'),note=$('[data-cart-note]');
+ const next=$('[data-next]');
+ next.onclick=()=>{
+  const item=project.add('new');
+  item.layout={x:0,y:0};
+  project.items=[item];
+  project.removals=[];
+  activate(item.id);
+  document.dispatchEvent(new Event('rf-facade-activated'));
+  $('#width').focus({preventScroll:true});
+  $('#width').select();
+ };
+ const rail=$('#rf-view-add'),send=$('#send-project'),drawer=$('#quote-drawer');
+ $('#confirm-project').hidden=true;
+ $('#confirmation-status').hidden=true;
+ $('.next-note').hidden=true;
+ send.onclick=()=>add.click();
+ if(rail)rail.onclick=()=>add.click();
+ open.onclick=()=>quote.open();
+ const cartTotal=document.createElement('strong');
+ drawer.querySelector('.quote-actions').before(cartTotal);
+ drawer.setAttribute('aria-label','Корзина');
+ drawer.querySelector('h2').textContent='Корзина';
+ const entries=()=>quote.store.all().filter(e=>e.type==='facade'&&e.data.config.productKind!=='framed-mirror');
+ const selected=()=>project.items.filter(i=>i===project.current()||i.pairId&&i.pairId===project.current().pairId);
+ const qty=i=>i.config.quantity||1;
+ function cartState(){
+  const cart=entries(),group=selected();
+  const matches=i=>cart.some(e=>e.id===i.id&&e.title===i.name&&!e.errors.length&&confirmation.fingerprint([i])===confirmation.fingerprint([e.data]));
+  const invalid=i=>validate(i.config).errors.length>0;
+  const valid=!group.some(invalid),saved=valid&&group.every(matches);
+  const editing=group.some(i=>cart.some(e=>e.id===i.id));
+  const label=saved?'В корзине ✓':editing?'Обновить в корзине':group.length>1?'Пару в корзину':'В корзину';
+  for(const btn of [add,send,rail].filter(Boolean)){
+   btn.disabled=!valid||saved;
+   btn.textContent=btn===rail&&editing&&!saved?'Обновить':label;
+  }
+  next.hidden=!saved||project.items.length!==1;
+  add.hidden=!next.hidden;
+  all.hidden=project.items.length===group.length;
+  all.disabled=project.items.some(invalid)||project.items.every(matches);
+  note.textContent=!valid?'Проверьте параметры фасада.':!next.hidden?'Фасад в корзине. Можно настроить следующий отдельно.':saved?'Добавлено. Для следующей позиции нажмите «+ Ещё фасад».':editing?'В корзине сохранён предыдущий вариант. Обновите его после изменений.':'';
+  const count=cart.reduce((n,e)=>n+qty(e.data),0);
+  open.textContent=$('#quote-launcher').textContent='Корзина · '+count;
+  cartTotal.textContent=count?'Фасады · '+count+' шт. · …':'';
+  return cart;
+ }
+ function put(items){
+  try{
+   for(const item of items){
+    const entry=facadeEntry(item,true);
+    if(entry.errors.length)throw Error(entry.errors.join(' '));
+    entry.editUrl=location.pathname+'?quote-edit='+encodeURIComponent(item.id);
+    quote.store.put(entry);
+   }
+   refresh();
+  }catch(error){refresh();note.textContent='Ошибка корзины. '+error.message}
+ }
+ add.onclick=()=>put(selected());
+ all.onclick=()=>put(project.items);
+ document.addEventListener('agm:quote-editors-refresh',()=>queueMicrotask(refresh));
+ if(new URLSearchParams(location.search).has('quote-edit')){
+  const url=new URL(location.href);url.searchParams.delete('quote-edit');history.replaceState(null,'',url);
+ }
  let timer,version=0;
  function refresh(){
   clearTimeout(timer);
@@ -79,14 +146,24 @@ export function install({project,validate,glasses,colors,profiles,assemblyLabel}
   out('count','Весь проект · '+count+' шт.');
   box.querySelector('[data-go="#glass-categories"]').textContent=c.glass==='none'?'Выбрать стекло':'Изменить стекло';
   out('unit','…');out('total','…');out('list','');
+  const cart=cartState();
   const stop=msg=>{out('unit','—');out('total',msg)};
-  if(items.some(i=>validate(i.config).errors.length))return stop('Проверьте параметры');
-  const rows=items.map(({config:x})=>Object.fromEntries(['w','h','profile','color','glass','hinge','hinges','side','handle','drillingType','suppliedHinge','suppliedHingeCount','gripAt','sealColor'].map(k=>[k,x[k]])));
-  timer=setTimeout(async()=>{
-   try{
+  const priceRows=async items=>{
+    const rows=items.map(({config:x})=>Object.fromEntries(['w','h','profile','color','glass','hinge','hinges','side','handle','drillingType','suppliedHinge','suppliedHingeCount','gripAt','sealColor'].map(k=>[k,x[k]])));
     const res=await fetch('/preview-price',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(rows)});
     if(!res.ok)throw Error();
-    const prices=await res.json();if(ver!==version)return;
+    return res.json();
+  };
+  timer=setTimeout(async()=>{
+   if(cart.length)priceRows(cart.map(e=>e.data)).then(prices=>{
+    if(ver!==version)return;
+    const total=prices.every(Boolean)?money(cart.reduce((n,e,j)=>n+prices[j]*qty(e.data),0)):'По запросу';
+    cartTotal.textContent='Фасады · предварительно '+total;
+    open.textContent+=' · '+total;
+   }).catch(()=>{if(ver===version)cartTotal.textContent='Стоимость фасадов по запросу'});
+   if(items.some(i=>validate(i.config).errors.length))return stop('Проверьте параметры');
+   try{
+    const prices=await priceRows(items);if(ver!==version)return;
     const one=prices[items.indexOf(active)];
     out('unit',one?money(one):'По запросу');
     out('list',items.map((i,j)=>i.name+' · '+(i.config.quantity||1)+' шт. · '+(prices[j]?money(prices[j]*(i.config.quantity||1)):'Стоимость уточнит менеджер')).join('\n'));
@@ -95,6 +172,6 @@ export function install({project,validate,glasses,colors,profiles,assemblyLabel}
   },220);
  }
  document.addEventListener('agm-model-updated',refresh);
- $('#facade-name').addEventListener('change',refresh);
+ $('#facade-name').addEventListener('input',refresh);
  refresh();
 }

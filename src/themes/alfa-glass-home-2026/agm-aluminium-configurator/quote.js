@@ -21,7 +21,7 @@ export function facadeEntry(item,confirmed){
    ...(isMirrorConfig(c)?[]:['Маскировка зоны вклейки: '+(c.mask?'да':'нет')]),...validate(c).warnings,'Параметры предварительные; производственный чертёж согласовать.'].join('\n')};
 }
 
-export function connectFacadeQuote(project,confirmation,quote){
+export function connectFacadeQuote(project,confirmation,quote,{explicitCart=false}={}){
  const mirror=isMirrorConfig(project.current().config),key=mirror?'agm-framed-mirror-editor-v1':'agm-facade-editor-v1';
  if(mirror&&!window.alfaDesktop)return connectSingleMirror(project,confirmation,quote,key);
  const belongs=e=>e.type==='facade'&&isMirrorConfig(e.data?.config)===mirror;
@@ -33,20 +33,32 @@ export function connectFacadeQuote(project,confirmation,quote){
   if(!Array.isArray(saved.items)||!saved.items.length||!saved.items.every(validData))throw Error('Сохранённый проект фасадов требует проверки. Исходные данные не удалены.');
   project.items=saved.items;project.nextId=saved.nextId;project.activeId=saved.activeId;confirmation.signature=saved.signature;
  }else if(existing.length){project.items=existing.map(e=>e.data);}
+ const selected=new URLSearchParams(location.search).get('quote-edit');
  for(const entry of existing){
   if(!validData(entry.data))throw Error('Проверьте сохранённый фасад.');
+  if(explicitCart&&saved){
+   if(entry.id!==selected||project.items.some(i=>i.id===selected))continue;
+   // Replace a single saved item only when its draft has no pending changes.
+   const current=project.items[0],stored=existing.find(e=>e.id===current.id);
+   if(project.items.length===1&&stored&&!current.pairId&&!entry.data.pairId&&
+      confirmation.fingerprint([current])===confirmation.fingerprint([stored.data])){
+    project.items=[structuredClone(entry.data)];
+    continue;
+   }
+  }
   const n=project.items.findIndex(i=>i.id===entry.data.id);if(n>=0)project.items[n]=structuredClone(entry.data);else project.items.push(structuredClone(entry.data));
  }
  const confirmedBeforeRename=confirmation.signature===confirmation.fingerprint(project.items);
  numberFacades(project.items);
  if(confirmedBeforeRename)confirmation.confirm(project.items,true);
  project.nextId=Math.max(Number(project.nextId)||1,...project.items.map(i=>(Number(i.id.replace('facade-',''))||0)+1));
- const selected=new URLSearchParams(location.search).get('quote-edit');
+ if(explicitCart)project.nextId=Math.max(project.nextId,...existing.map(e=>(Number(e.id.replace('facade-',''))||0)+1));
  project.activeId=project.items.find(i=>i.id===(selected||project.activeId))?.id||project.items[0].id;
  const confirmed=()=>confirmation.check(project.items,!project.items.some(i=>validate(i.config).errors.length));
  previous=existing.map(e=>facadeEntry(e.data,!e.errors.length));
  function save(addAll=false){
   localStorage.setItem(key,JSON.stringify({items:project.items,nextId:project.nextId,activeId:project.activeId,signature:confirmation.signature}));
+  if(explicitCart)return;
   const currentIds=new Set(quote.store.all().filter(belongs).map(e=>e.id));
   const entries=project.items.filter(i=>addAll||currentIds.has(quoteItemId(i))).map(i=>facadeEntry(i,confirmed()));
   previous=quote.store.sync(entries,previous);

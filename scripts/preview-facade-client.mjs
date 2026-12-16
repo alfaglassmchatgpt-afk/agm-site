@@ -44,7 +44,10 @@ http.createServer(async(req,res)=>{
  if(!mime)throw Error();
  const src=file===page+'client.js'?'docs/drafts/facade-client/client.js':fs.existsSync(root+file)?root+file:vendor+file;
  let data=fs.readFileSync(src);
- if(file===page+'app.js')data=String(data)+"\nif(!publicMirrorMode){const {install}=await import('./client.js');install({project,validate,glasses,colors,profiles,assemblyLabel})}";
+ if(file===page+'app.js')data=String(data)
+  .replace('connectFacadeQuote(project,confirmation,quote)','connectFacadeQuote(project,confirmation,quote,{explicitCart:!publicMirrorMode})')
+  .replace('из «Моего расчёта»','из корзины')
+  +"\nif(!publicMirrorMode){const {install}=await import('./client.js');install({project,validate,glasses,colors,profiles,assemblyLabel,quote,facadeEntry,activate,confirmation})}";
  res.setHeader('Content-Type',mime+'; charset=utf-8');res.end(data);
  }catch{res.writeHead(req.method==='POST'?422:404);res.end()}
 }).listen(port,'127.0.0.1');
