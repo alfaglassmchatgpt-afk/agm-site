@@ -202,7 +202,8 @@ function agm_material_catalog_render($html, $family = '') {
             $out .= '<a class="gc-category" href="' . esc_url(agm_material_group_url($key)) . '">' . $preview . '<div><h2>' . esc_html($group['title']) . '</h2><p>Стекло с цветовыми эффектами</p><strong>Смотреть материал →</strong></div></a>';
             continue;
         }
-        $out .= '<a class="gc-category" href="' . esc_url(agm_material_group_url($key)) . '">' . $preview . '<div><h2>' . esc_html($group['title']) . '</h2><p>Материалов: ' . ($key === 'okrashennoe-steklo' ? '2 подгруппы' : count($group['pages'])) . '</p><strong>Смотреть группу →</strong></div></a>';
+        $caption = $key === 'okrashennoe-steklo' ? 'Лакобель, Мателак и покраска на заказ' : 'Материалов: ' . count($group['pages']);
+        $out .= '<a class="gc-category" href="' . esc_url(agm_material_group_url($key)) . '">' . $preview . '<div><h2>' . esc_html($group['title']) . '</h2><p>' . esc_html($caption) . '</p><strong>Смотреть группу →</strong></div></a>';
 
     }
 
@@ -228,6 +229,12 @@ function agm_material_catalog_render($html, $family = '') {
 
             $out .= str_replace('data-material-card', 'data-material-card data-groups="' . esc_attr($key) . '"', $card);
 
+        }
+
+        if ($key === 'okrashennoe-steklo' && !$family) {
+            $out .= '<a class="gc-card" data-material-card data-groups="okrashennoe-steklo" href="' . esc_url(home_url('/obrabotka-stekla-i-zerkal/okrashivanie-stekla/')) . '">'
+                . '<img src="' . esc_url(get_template_directory_uri() . '/agm-glass/paint-card.webp') . '" width="960" height="960" loading="lazy" alt="Окрашенное рифлёное стекло МОРУ и веер оттенков">'
+                . '<div><h3>Покраска стекла</h3><p>По RAL или NCS · от 10 м²</p><strong>Выбрать цвет →</strong></div></a>';
         }
 
         $out .= '</div></section>';
