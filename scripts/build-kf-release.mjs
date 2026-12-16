@@ -14,13 +14,28 @@ for(const f of ['quote.js','client-report.js']){
 }
 const ui=replace(read(before+'quote-ui.js'),'client-report.js?v=20261204-mirror-cart','client-report-kf.js?v=20261216');
 write(theme+'agm-configurator/quote-ui-kf.js',ui);
-let app=replace(read(before+'app.js'),'./quote.js?v=20261204-no-numbers','./quote-kf.js?v=20261216');
+write(dir+'public-options.js',read('src/'+dir+'public-options.js'));
+let app=replace(read(before+'app.js'),'./quote.js?v=20261204-no-numbers','./quote-kf.js?v=20261216-corners');
+app=replace(app,"installPublicHardware} from './public-options.js?v=20261201-selection'","installPublicHardware,concealed} from './public-options.js?v=20261216-corners'");
+app=replace(app,"if(p.series==='MF-20'){const x=(s.side==='left'?-1:1)*(w/2-30),y=(i===0?1:-1)*(h/2-12);box(42,18,9,x,y,-d-3,hm);return;}",`if(concealed(s)){
+  const sign=s.side==='left'?-1:1,edge=sign*w/2,y=(i?-1:1)*(h/2-12);
+  box(48,18,7,edge-sign*28,y,-d-3,hm);
+  box(29,12,6,edge-sign*5,y,-d-9,hm);
+  const pivot=new T.Mesh(new T.CylinderGeometry(6,6,19,24),hm);
+  pivot.position.set(edge-sign*6,y,-d-9);model.add(pivot);return;
+ }`);
+app=replace(app,"function hingeFields(){if(profiles.find(p=>p.id===s.profile).series==='MF-20')","function hingeFields(){if(concealed(s))");
+app=replace(app,'Две скрытые петли: сверху и снизу. Размеры присадки — по чертежу MODUS.','Две скрытые петли в верхнем и нижнем углах. Расположение показано условно на схеме и сзади.');
+app=replace(app,"p.series==='MF-20'?s.hinges.map","concealed(s)?s.hinges.map");
+app=replace(app,'<circle cx="${hx}" cy="${i?y+h-6:y+6}" r="7" fill="#087ca7"/>','<g transform="translate(${hx} ${i?y+h-6:y+6}) scale(${s.side===\'left\'?1:-1} 1)" fill="#087ca7" stroke="white" stroke-width="1.5"><rect x="-7" y="-6" width="30" height="12" rx="3"/><circle r="4"/></g>');
+app=replace(app,'const v=baseValidate(c);',"const v=baseValidate(c);if(concealed(c))v.warnings=v.warnings.filter(t=>!t.startsWith('Петля близко')&&!t.startsWith('Количество и координаты'));");
+app=replace(app,"s.hinge=defaultHinge(p);if(p.series==='MF-20')","if(concealed(s)){s.drillingType='auto';s.hinges=[100,s.h-100];}s.hinge=defaultHinge(p);if(p.series==='MF-20')");
 app=replace(app,'connectFacadeQuote(project,confirmation,quote)','connectFacadeQuote(project,confirmation,quote,{explicitCart:!publicMirrorMode})');
 app=app.replace('из «Моего расчёта»','из корзины');
 app+="\nif(!publicMirrorMode){const {install}=await import('./facade-client.js?v=20261216-cart');install({project,validate,glasses,colors,profiles,assemblyLabel,quote,facadeEntry,activate,confirmation})}";
 write(dir+'app-kf.js',app);
 write(dir+'facade-client.js',replace(read('docs/drafts/facade-client/client.js'),'/preview-price','/wp-json/agm-facades/v1/price'));
-const index=replace(replace(baseline,'app.js?v=20261207-mirror-prices','app-kf.js?v=20261216-cart'),'quote-ui.js?v=20261207-submit','quote-ui-kf.js?v=20261216');
+const index=replace(replace(baseline,'app.js?v=20261207-mirror-prices','app-kf.js?v=20261216-corners'),'quote-ui.js?v=20261207-submit','quote-ui-kf.js?v=20261216');
 write(dir+'index.html',replace(index,'Добавить в мой расчёт','Добавить в корзину'));
 write('mu-plugins/agm-facade-retail.php',read(root+'agm-facade-retail.php'));
 write('mu-plugins/agm-facade-pricing.php',read('src/mu-plugins/agm-facade-pricing.php'));

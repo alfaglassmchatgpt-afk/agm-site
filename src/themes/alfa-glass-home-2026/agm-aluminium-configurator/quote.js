@@ -1,7 +1,7 @@
 import {isMirrorConfig,hangerNote,wallKit} from './mirror-rules.js';
 export const quoteItemId=i=>isMirrorConfig(i.config)?'framed-mirror:'+i.id:i.id;
 import {gripPosition} from './grip-position.js';
-import {hardwareSummary} from './public-options.js?v=20261126-public';
+import {hardwareSummary,concealed} from './public-options.js?v=20261216-corners';
 import {reedSlugs} from './glass-groups.js';
 import {numberFacades} from './project.js?v=layout-20261124';
 import {profiles,colors,glasses,validate,orderProfileLabel,glassCut} from './data.js?v=20261127-grip';
@@ -14,7 +14,7 @@ export function facadeEntry(item,confirmed){
   errors:[...validate(c).errors,...(confirmed?[]:['Подтвердите изменённую конфигурацию фасадов.'])],
   summary:[c.w+' × '+c.h+' мм; количество: '+quantity,'Профиль: MODUS '+orderProfileLabel(p,c.handle),'Цвет: '+colors[c.color][0],'Заполнение: '+glasses[c.glass][0],
    cut?'Стекло: '+cut.width+' × '+cut.height+' × 4 мм':'Без наполнения',
-   ...(isMirrorConfig(c)?['Присадки под навесы: 2 шт. '+hangerNote,'Обработка зеркала: Резка, Полированная кромка, Защитная плёнка 80 мкм','Комплектация рамы: Уплотнитель, Уголки, Винты','Комплект крепления на стену: '+(c.wallMountKit?wallKit.map(x=>x.name+' — '+x.quantity+' '+x.unit).join('; '):'Без комплекта')]:['Присадки под петли: '+(c.hinge==='custom'?'Другая петля: '+c.customHinge+' — согласовать совместимость и присадку':({none:'Без петель',mf20:'Скрытые MF 20',narrow:'Для узкого профиля',mzf:'MZF 63',blum:'BLUM 71B950A',cup:'Чашка 35 мм — модель уточнить'}[c.hinge]||c.hinge))+'; сторона: '+(c.side==='left'?'слева':'справа')+'; координаты от верха, мм: '+c.hinges.join(', ')]),
+   ...(isMirrorConfig(c)?['Присадки под навесы: 2 шт. '+hangerNote,'Обработка зеркала: Резка, Полированная кромка, Защитная плёнка 80 мкм','Комплектация рамы: Уплотнитель, Уголки, Винты','Комплект крепления на стену: '+(c.wallMountKit?wallKit.map(x=>x.name+' — '+x.quantity+' '+x.unit).join('; '):'Без комплекта')]:['Присадки под петли: '+(c.hinge==='custom'?'Другая петля: '+c.customHinge+' — согласовать совместимость и присадку':({none:'Без петель',mf20:'Скрытые MF 20',narrow:'Для узкого профиля',mzf:'MZF 63',blum:'BLUM 71B950A',cup:'Чашка 35 мм — модель уточнить'}[c.hinge]||c.hinge))+'; сторона: '+(c.side==='left'?'слева':'справа')+(concealed(c)?'; две скрытые петли, верхний и нижний углы':'; координаты от верха, мм: '+c.hinges.join(', '))]),
    ...(p.gripLength?['Центр ручки: '+gripPosition(p,c)+' мм от низа фасада; хват '+p.gripLength+' мм']:[]),
    ...(isMirrorConfig(c)?[]:hardwareSummary(c)),
    ...(reedSlugs.includes(c.glass.split('__')[0])?['Направление рифления: '+(c.reed==='vertical'?'вертикальное':'горизонтальное')]:[]),
