@@ -234,7 +234,7 @@ function agm_material_catalog_render($html, $family = '') {
         if ($key === 'okrashennoe-steklo' && !$family) {
             $out .= '<a class="gc-card" data-material-card data-groups="okrashennoe-steklo" href="' . esc_url(home_url('/obrabotka-stekla-i-zerkal/okrashivanie-stekla/')) . '">'
                 . '<img src="' . esc_url(get_template_directory_uri() . '/agm-glass/paint-card.webp') . '" width="960" height="960" loading="lazy" alt="Окрашенное рифлёное стекло МОРУ и веер оттенков">'
-                . '<div><h3>Покраска стекла</h3><p>По RAL или NCS · от 10 м²</p><strong>Выбрать цвет →</strong></div></a>';
+                . '<div><h3>Покраска стекла</h3><p>Гладкое и рифлёное стекло, включая МОРУ. Цвет по RAL или NCS. Заказ от 10 м².</p><strong>Выбрать цвет →</strong></div></a>';
         }
 
         $out .= '</div></section>';
