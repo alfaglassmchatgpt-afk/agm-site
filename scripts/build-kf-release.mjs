@@ -34,7 +34,19 @@ app=replace(app,'connectFacadeQuote(project,confirmation,quote)','connectFacadeQ
 app=app.replace('из «Моего расчёта»','из корзины');
 const version='20261216-fast';
 const client='./facade-client.js?v='+version;
-const entry='app-kf-fast.js?v='+version;
+const entry='app-kf-fast.js?v=20261216-mirror-fast';
+// Start mirror modules alongside the catalogue. Keep them out of the facade path.
+app=replace(app,'const catalogue=await fetch',`const mirrorModules=publicMirrorMode?Promise.all([
+ import('./mirror-list.js?v=20261204-no-numbers'),
+ import('./cozy-scenes.js?v=20261204'),
+ import('./mirror-commerce.js?v=20261216-mirror-fast')
+]):null;
+const catalogue=await fetch`);
+app=replace(app,"const {installMirrorList}=await import('./mirror-list.js?v=20261204-no-numbers');","const [{installMirrorList}]=await mirrorModules;");
+app=replace(app,'scene.background=studioBackdrop();','if(!publicMirrorMode)scene.background=studioBackdrop();');
+app=replace(app,'const env=studioEnvironment(renderer);scene.environment=env.texture;','if(!publicMirrorMode)scene.environment=studioEnvironment(renderer).texture;');
+
+app=replace(app,'for(const [x,w,color] of','if(!publicMirrorMode)for(const [x,w,color] of');
 // Load the panel stylesheet before layout and only import room scenes for mirrors.
 const panelStart=app.indexOf("if(!window.alfaDesktop){const sheet=document.createElement('link')");
 const panelEnd=app.indexOf('if(publicMirrorMode){const {installMirrorCommerce}',panelStart);
@@ -43,25 +55,29 @@ app=app.slice(0,panelStart)+`
 import {installPublicPanels} from './model-panels.js?v=20261207-cart';
 if(!window.alfaDesktop){
  if(publicMirrorMode){
-  const {installCozyScenes}=await import('./cozy-scenes.js?v=20261204');
-  installCozyScenes({renderer,scene,reflectionGroup:coatingLights,selectScene,light,fill});
+  const [,{installCozyScenes}]=await mirrorModules;
+  installCozyScenes({renderer,scene,reflectionGroup:coatingLights,light,fill,selectScene:kind=>{
+   if(showPhotobox||showSampleCabinet)selectScene(kind);
+   else invalidate();
+  }});
  }
  installPublicPanels({state:s,update});fit();
 }
 `+app.slice(panelEnd);
+app=replace(app,'const {installMirrorCommerce}=await import("./mirror-commerce.js?v=20261207-submit");','const [,,{installMirrorCommerce}]=await mirrorModules;');
+write(dir+'mirror-commerce.js',read('src/'+dir+'mirror-commerce.js'));
 app+="\nif(!publicMirrorMode){const {install}=await import('"+client+"');install({project,validate,glasses,colors,profiles,assemblyLabel,quote,facadeEntry,activate,confirmation})}";
 app=replace(app,'renderer.setAnimationLoop(()=>{orbit.update();',`
 let pendingFrame=0;
 function invalidate(){
- if(!publicMirrorMode&&!pendingFrame)pendingFrame=requestAnimationFrame(drawFrame);
+ if(!pendingFrame)pendingFrame=requestAnimationFrame(drawFrame);
 }
 function drawFrame(){
  pendingFrame=0;
- if(!publicMirrorMode&&s.view==='drawing')return;
+ if(s.view==='drawing'||(publicMirrorMode&&!scene.environment))return;
  orbit.update();`);
 app=replace(app,'renderer.render(scene,camera);});',`renderer.render(scene,camera);}
-if(publicMirrorMode)renderer.setAnimationLoop(drawFrame);
-else {
+{
  orbit.addEventListener('change',invalidate);
  renderer.domElement.addEventListener('webglcontextrestored',invalidate);
  window.addEventListener('pageshow',invalidate);
