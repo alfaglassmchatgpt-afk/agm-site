@@ -32,10 +32,69 @@ app=replace(app,'const v=baseValidate(c);',"const v=baseValidate(c);if(concealed
 app=replace(app,"s.hinge=defaultHinge(p);if(p.series==='MF-20')","if(concealed(s)){s.drillingType='auto';s.hinges=[100,s.h-100];}s.hinge=defaultHinge(p);if(p.series==='MF-20')");
 app=replace(app,'connectFacadeQuote(project,confirmation,quote)','connectFacadeQuote(project,confirmation,quote,{explicitCart:!publicMirrorMode})');
 app=app.replace('из «Моего расчёта»','из корзины');
-app+="\nif(!publicMirrorMode){const {install}=await import('./facade-client.js?v=20261216-inline');install({project,validate,glasses,colors,profiles,assemblyLabel,quote,facadeEntry,activate,confirmation})}";
-write(dir+'app-kf.js',app);
+const version='20261216-fast';
+const client='./facade-client.js?v='+version;
+const entry='app-kf-fast.js?v='+version;
+// Load the panel stylesheet before layout and only import room scenes for mirrors.
+const panelStart=app.indexOf("if(!window.alfaDesktop){const sheet=document.createElement('link')");
+const panelEnd=app.indexOf('if(publicMirrorMode){const {installMirrorCommerce}',panelStart);
+if(panelStart<0||panelEnd<0)throw Error('Check panel startup');
+app=app.slice(0,panelStart)+`
+import {installPublicPanels} from './model-panels.js?v=20261207-cart';
+if(!window.alfaDesktop){
+ if(publicMirrorMode){
+  const {installCozyScenes}=await import('./cozy-scenes.js?v=20261204');
+  installCozyScenes({renderer,scene,reflectionGroup:coatingLights,selectScene,light,fill});
+ }
+ installPublicPanels({state:s,update});fit();
+}
+`+app.slice(panelEnd);
+app+="\nif(!publicMirrorMode){const {install}=await import('"+client+"');install({project,validate,glasses,colors,profiles,assemblyLabel,quote,facadeEntry,activate,confirmation})}";
+app=replace(app,'renderer.setAnimationLoop(()=>{orbit.update();',`
+let pendingFrame=0;
+function invalidate(){
+ if(!publicMirrorMode&&!pendingFrame)pendingFrame=requestAnimationFrame(drawFrame);
+}
+function drawFrame(){
+ pendingFrame=0;
+ if(!publicMirrorMode&&s.view==='drawing')return;
+ orbit.update();`);
+app=replace(app,'renderer.render(scene,camera);});',`renderer.render(scene,camera);}
+if(publicMirrorMode)renderer.setAnimationLoop(drawFrame);
+else {
+ orbit.addEventListener('change',invalidate);
+ renderer.domElement.addEventListener('webglcontextrestored',invalidate);
+ window.addEventListener('pageshow',invalidate);
+ const previous=T.DefaultLoadingManager.onLoad;
+ T.DefaultLoadingManager.onLoad=()=>{previous?.();invalidate()};
+}`);
+app=replace(app,'function build(){','function build(){invalidate();');
+app=replace(app,'function fit(){','function fit(){invalidate();');
+app=replace(app,'productGroup?.quaternion.copy(productRotation);','productGroup?.quaternion.copy(productRotation);invalidate();');
+app=replace(app,'innerWidth>900?2:Math.min(devicePixelRatio,1.5)','Math.min(devicePixelRatio||1,innerWidth>900?2:1.5)');
+app+="\ndocument.documentElement.classList.add('kf-ready');";
+write(dir+'app-kf-fast.js',app);
 write(dir+'facade-client.js',replace(read('docs/drafts/facade-client/client.js'),'/preview-price','/wp-json/agm-facades/v1/price'));
-const index=replace(replace(baseline,'app.js?v=20261207-mirror-prices','app-kf.js?v=20261216-inline'),'quote-ui.js?v=20261207-submit','quote-ui-kf.js?v=20261216');
+let index=replace(replace(baseline,'app.js?v=20261207-mirror-prices',entry),'quote-ui.js?v=20261207-submit','quote-ui-kf.js?v=20261216');
+index=replace(index,'</script><style>',`</script>
+<link rel="stylesheet" href="model-panels.css?v=20261204">
+<link rel="modulepreload" href="${entry}">
+<link rel="modulepreload" href="./vendor/three.module.js">
+<link rel="modulepreload" href="${client}">
+<link rel="preload" as="fetch" crossorigin href="./glass-catalog.json?v=20261207-mirrors">
+<style>
+.preview-card>.toolbar,.preview-card>.environment-panel{display:none!important}
+html:not(.kf-ready) :is(.workspace,.project-bar,#quote-launcher){visibility:hidden!important;pointer-events:none}
+.kf-ready #kf-loading{display:none}
+#kf-loading{text-align:center;padding:24px;color:var(--ink)}
+#kf-loading a{color:inherit}
+</style><style>`);
+index=replace(index,'<section class="project-bar"',`<div id="kf-loading" role="status">Загружаем конфигуратор…</div>
+<script>setTimeout(()=>{if(!document.documentElement.classList.contains('kf-ready')){
+ const msg=document.getElementById('kf-loading'),retry=document.createElement('a');
+ retry.href=location.href;retry.textContent='Обновить страницу';
+ msg.replaceChildren('Загрузка занимает больше времени, чем обычно. ',retry);
+}},12000)</script><section class="project-bar"`);
 write(dir+'index.html',replace(index,'Добавить в мой расчёт','Добавить в корзину'));
 write('mu-plugins/agm-facade-retail.php',read(root+'agm-facade-retail.php'));
 write('mu-plugins/agm-facade-pricing.php',read('src/mu-plugins/agm-facade-pricing.php'));

@@ -204,11 +204,18 @@ export function install({project,validate,glasses,colors,profiles,assemblyLabel,
  if(new URLSearchParams(location.search).has('quote-edit')){
   const url=new URL(location.href);url.searchParams.delete('quote-edit');history.replaceState(null,'',url);
  }
+  // Share simultaneous cart and editor requests for the same configuration.
+  const pendingPrices=new Map();
   const priceRows=async items=>{
     const rows=items.map(({config:x})=>Object.fromEntries(['w','h','profile','color','glass','hinge','hinges','side','handle','drillingType','suppliedHinge','suppliedHingeCount','gripAt','sealColor'].map(k=>[k,x[k]])));
-    const res=await fetch('/preview-price',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(rows)});
-    if(!res.ok)throw Error();
-    return res.json();
+    const body=JSON.stringify(rows);
+    if(!pendingPrices.has(body)){
+     const request=fetch('/preview-price',{method:'POST',headers:{'Content-Type':'application/json'},body})
+      .then(res=>{if(!res.ok)throw Error();return res.json()})
+      .finally(()=>pendingPrices.delete(body));
+     pendingPrices.set(body,request);
+    }
+    return pendingPrices.get(body);
   };
  quote.getFacadeEstimate=async entries=>{
   let prices=[];
@@ -247,7 +254,7 @@ export function install({project,validate,glasses,colors,profiles,assemblyLabel,
     out('list',items.map((i,j)=>i.name+' · '+(i.config.quantity||1)+' шт. · '+(prices[j]?money(prices[j]*(i.config.quantity||1)):'Стоимость уточнит менеджер')).join('\n'));
     out('total',prices.every(Boolean)?money(items.reduce((a,i,j)=>a+prices[j]*(i.config.quantity||1),0)):'По запросу');
    }catch{if(ver===version)stop('Цена по запросу')}
-  },220);
+  },120);
  }
  document.addEventListener('agm-model-updated',refresh);
  $('#facade-name').addEventListener('input',refresh);
