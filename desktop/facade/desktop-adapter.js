@@ -1,3 +1,4 @@
+import {syncFacadeSeal} from './filling.mjs';
 import {installQuantity} from './quantity.mjs';
 import {installMirrorOrder,mirrorOrderKey} from './mirror-order.js';
 import {applyHingeAdvice,hingeAdvice} from './hinge-advice.mjs';
@@ -9,7 +10,7 @@ import {installPricing} from './pricing-ui.js';
 export async function installDesktop({project,state,activate,update,validate,facadeEntry,controls,catalogue}){
  const retired=['tonirovannoe-steklo-blue__standard','flutelite-s__standard','krepi__bronze','flutes-moru-bronze__standard','flutes-moru-grey__standard','raywall__standard','zerkalo-gezella__standard','moru-dark-grey__standard','moru-dark-grey-mat__standard','steklo-lacobel__standard','steklo-matelak__standard','tonirovannoe-v-masse-steklo-moru__standard'];
  for(const id of retired)document.querySelectorAll('[data-glass="'+id+'"]').forEach(button=>button.remove());
- const extras={sealColor:state.productKind==='framed-mirror'?'Прозрачный':'Уточнить',sealExtra:0,extraWork:''};Object.assign(project.defaults,extras);for(const item of project.items)item.config={...extras,...item.config};Object.assign(state,project.current().config);
+ const extras={sealColor:state.productKind==='framed-mirror'?'Прозрачный':'Уточнить',sealExtra:0,extraWork:''};Object.assign(project.defaults,extras);for(const item of project.items){item.config={...extras,...item.config};syncFacadeSeal(item.config);}syncFacadeSeal(project.defaults);Object.assign(state,project.current().config);
  document.addEventListener('click',e=>{const a=e.target.closest('a');if(a){e.preventDefault();if(/modus|pdf/i.test(a.href))window.alfaDesktop.catalog();}});
  const api=window.alfaDesktop,$=s=>document.querySelector(s),status=t=>$('#desktop-status').textContent=t;
  const metadata=document.createElement('div');metadata.className='desktop-client-meta';metadata.innerHTML='<label>Имя/Заказчик<input id="desktop-customer" maxlength="180"></label><label>Моб. тел<input id="desktop-phone" type="tel" maxlength="40"></label><label>Источник заказа<input id="desktop-source" maxlength="180"></label><label>Дата заказа<input id="desktop-order-date" type="date" readonly></label><details class="desktop-meta-comment"><summary>Комментарий к проекту</summary><label>Комментарий<input id="desktop-comment" maxlength="1000"></label></details>';
@@ -30,8 +31,13 @@ export async function installDesktop({project,state,activate,update,validate,fac
  const components=document.createElement('section');components.className='desktop-components';components.innerHTML='<h2>Уплотнитель</h2><label>Цвет уплотнителя<select id="seal-color"><option>Уточнить</option><option>Чёрный</option><option>Серый</option><option>Прозрачный</option></select></label>';
  $('aside').append(components);
  document.addEventListener('rf-facade-activated',()=>sync());
+ if(state.productKind!=='framed-mirror')$('#seal-color').options[0].label='Авто по цвету профиля';
  function sync(){const c=project.current().config;$('#seal-color').value=c.sealColor||'Уточнить';}
- components.oninput=()=>{Object.assign(state,{sealColor:$('#seal-color').value});update();};
+ document.addEventListener('rf-before-update',()=>{
+  syncFacadeSeal(state);
+  $('#seal-color').value=state.sealColor;
+ });
+ components.oninput=()=>{const value=$('#seal-color').value;Object.assign(state,{sealColor:value,sealAuto:value==='Уточнить'});update();};
  $('#facade-select').addEventListener('change',sync);for(const id of ['add-new','add-copy','add-mirror','remove-facade','undo-remove'])$('#'+id).addEventListener('click',sync);sync();
  const oldPricing=JSON.parse(localStorage.getItem('rf-pricing')||'null'),oldChoices=oldPricing?.choices||{};for(const item of project.items){if(item.config.gripAt==null&&Number.isInteger(oldChoices[item.id]?.gripAt))item.config.gripAt=oldChoices[item.id].gripAt;if(oldChoices[item.id])delete oldChoices[item.id].gripAt;}if(oldPricing)localStorage.setItem('rf-pricing',JSON.stringify(oldPricing));Object.assign(state,project.current().config);controls();update();
  let drilling='auto';

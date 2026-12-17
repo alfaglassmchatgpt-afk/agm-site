@@ -12,3 +12,17 @@ syncLinkedFillings(items,choices,overrides,{id:'c',key:'glass',value:'second'});
 const restored=JSON.parse(JSON.stringify(choices));syncLinkedFillings([...items,{id:'new',linkId:'pair'}],restored);assert.equal(restored.new.glass,'second');assert.equal(restored.new.edge,'ground');
 syncLinkedFillings(items,restored,{}, {id:'a',key:'edge',value:'none'});assert.equal(restored.c.edge,'none');
 console.log('PASS four edge options, rate lookup, legacy mapping, missing blunting rate, linked edits/copies, independence, clearing stale overrides and serialization');
+
+import {syncFacadeSeal} from './filling.mjs';
+const sealConfig={color:'00',sealColor:'Уточнить'};
+for(const color of ['00','25','26','04','28']){
+ sealConfig.color=color;
+ syncFacadeSeal(sealConfig);
+ assert.equal(sealConfig.sealColor,['25','26'].includes(color)?'Чёрный':'Прозрачный');
+}
+const saved={color:'25',sealColor:'Серый'};
+syncFacadeSeal(saved);
+assert.equal(saved.sealColor,'Серый');
+const mirrorSeal={productKind:'framed-mirror',color:'26',sealColor:'Прозрачный'};
+syncFacadeSeal(mirrorSeal);
+assert.equal(mirrorSeal.sealColor,'Прозрачный');

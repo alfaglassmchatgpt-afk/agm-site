@@ -1,3 +1,11 @@
+export function facadeSeal(color){
+ return ['25','26'].includes(color)?'Чёрный':'Прозрачный';
+}
+export function syncFacadeSeal(c){
+ if(c.productKind==='framed-mirror')return;
+ if(c.sealAuto==null)c.sealAuto=!c.sealColor||c.sealColor==='Уточнить';
+ if(c.sealAuto)c.sealColor=facadeSeal(c.color);
+}
 export const edgeTypes=[{id:'none',name:'Без обработки'},{id:'polished',name:'Полированная кромка'},{id:'ground',name:'Шлифованная кромка'},{id:'blunted',name:'Притупление кромки'}];
 export function edgeType(value){
  if(value==null||value==='')return 'none';

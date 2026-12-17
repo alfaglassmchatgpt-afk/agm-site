@@ -79,13 +79,14 @@ function agm_kf_unit($c,$d,$rate) {
         if (!$glass||min($x,$y)<=0) return null;
         $area=$x*$y/1e6;$per=2*($x+$y)/1000;
         if (!in_array($id,['10','12'],true)) {
-            $seal=in_array($id,['07','17'],true)?'special':($c['sealColor']??'Прозрачный');
+            $seal=in_array($id,['07','17'],true)?'special':($c['sealColor']??(in_array($c['color'],['25','26'],true)?'Чёрный':'Прозрачный'));
             if (!isset($d['seals'][$seal])) return null;
             $rows[]=[$per,$d['seals'][$seal]*$rate];
         }
         $factor=($area<0.3?2:1)+(max($x,$y)>2500?0.2:0)+(min($x,$y)>1000?0.2:0);
         $rows[]=[$area,$glass[0]*$factor+$glass[1]];
         $rows[]=[$per,$d['cut']];
+        $rows[]=[$per,260]; // Притупление кромки, руб. за погонный метр.
         if ($glass[2]) $rows[]=[$area,$d['film']];
         if ($p['bond']) $rows[]=[$per,$d['bond']];
     }

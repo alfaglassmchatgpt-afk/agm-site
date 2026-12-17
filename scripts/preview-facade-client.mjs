@@ -22,7 +22,7 @@ function price(c,opts){
  if(![c.w,c.h].every(v=>Number.isInteger(v)&&v>=200&&v<=6000)||!Array.isArray(c.hinges)||c.hinges.length>100)throw Error();
  const drillingType=c.hinge==='none'?'none':c.drillingType==='custom'?'auto':c.drillingType;
  const choice={hinge:c.suppliedHinge||'none',hingeQuantity:c.suppliedHingeCount||0,drillingType};
- const item={id:'a',name:'Фасад',config:{...c,quantity:1,sealColor:c.sealColor||'Прозрачный'}};
+ const item={id:'a',name:'Фасад',config:{...c,quantity:1}};
  const price=catalog.rules.drilling*(['aero','salice','secret'].includes(drillingType)?2:1);
  const r=estimate([item],catalog,opts,{'a:drilling':{price}}, {a:choice});
  return r.complete&&r.total>0?Math.round(r.total):null;

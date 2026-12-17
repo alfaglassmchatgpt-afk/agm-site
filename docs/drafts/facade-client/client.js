@@ -228,7 +228,15 @@ export function install({project,validate,glasses,colors,profiles,assemblyLabel,
   const ver=++version,items=project.items,active=project.current(),c=active.config;
   const count=items.reduce((a,i)=>a+(i.config.quantity||1),0);
   out('title',assemblyLabel(profiles.find(p=>p.id===c.profile))+' · '+colors[c.color][0]+' · '+c.w+' × '+c.h+' мм');
-  out('fill',(c.glass==='none'?'Только рамка, без стекла':glasses[c.glass][0])+' · Присадки: '+c.hinges.length+' · Петли: '+(c.suppliedHingeCount||0));
+  let filling='Только рамка, без стекла';
+  if(c.glass!=='none'){
+    filling=glasses[c.glass][0]+' · Притупление кромки';
+    if(!['10','12'].includes(c.profile)){
+      const seal=c.sealColor||(['25','26'].includes(c.color)?'Чёрный':'Прозрачный');
+      filling+=' · Уплотнитель '+seal.toLowerCase();
+    }
+  }
+  out('fill',filling+' · Присадки: '+c.hinges.length+' · Петли: '+(c.suppliedHingeCount||0));
   out('count','Ориентировочно · '+count+' шт.');
   box.querySelector('[data-go="#glass-categories"]').textContent=c.glass==='none'?'Выбрать стекло':'Изменить стекло';
   out('unit','…');out('total','…');out('list','');

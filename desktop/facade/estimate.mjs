@@ -1,7 +1,7 @@
 import {itemQuantity} from './quantity.mjs';
 import {isMirrorConfig,mirrorChoices,wallKitRow} from './mirror-mode.mjs';
 import {removableFilm} from './filling.mjs';
-import {edgeService,syncLinkedFillings} from './filling.mjs';
+import {facadeSeal,edgeService,syncLinkedFillings} from './filling.mjs';
 import {drillingService} from './drilling.mjs';
 import {profiles,glassCut} from './data.js';
 import {purchase,planCuts,priceRows,totalRows,money} from './pricing.mjs';
@@ -33,7 +33,7 @@ export function estimate(items,catalog,settings,overrides={},choices={}){
   const cut=glassCut(c),area=cut.width*cut.height/1e6,perimeter=2*(cut.width+cut.height)/1000;
   const cornerId=p.series==='MF-20'?'facade-44':p.series==='MF-30'?'facade-89':p.b<20?'facade-257':'facade-256',corner=find(cornerId);
   add(prefix+':corner',item.name+' · '+(corner?.name||'Уголки'),p.series==='MF-20'?1:4,p.series==='MF-20'?'компл.':'шт.',converted(corner,rules.materialFactor),'Винты входят в комплект уголков; отдельно не начисляются');
-  if(c.glass!=='none'&&!['10','12'].includes(p.id)){const sealId=['07','17'].includes(p.id)?'facade-261':c.sealColor==='Чёрный'?'facade-260':c.sealColor==='Серый'?'facade-259':c.sealColor==='Прозрачный'?'facade-258':null,seal=find(sealId);
+  if(c.glass!=='none'&&!['10','12'].includes(p.id)){const sealColor=c.sealAuto||!c.sealColor||c.sealColor==='Уточнить'?facadeSeal(c.color):c.sealColor;const sealId=['07','17'].includes(p.id)?'facade-261':sealColor==='Чёрный'?'facade-260':sealColor==='Серый'?'facade-259':sealColor==='Прозрачный'?'facade-258':null,seal=find(sealId);
    add(prefix+':seal',item.name+' · Уплотнитель',perimeter+(c.sealExtra||0)/1000,'м',converted(seal,rules.materialFactor),seal?.name||'Выберите цвет уплотнителя');}
   const hingeQuantity=choice.hinge==='none'?0:choice.hingeQuantity??c.hinges.length;
   if(!Number.isInteger(hingeQuantity)||hingeQuantity<0||hingeQuantity>100)throw Error('Количество петель: целое число от 0 до 100');
@@ -51,7 +51,7 @@ export function estimate(items,catalog,settings,overrides={},choices={}){
    add(prefix+':glass',item.name+' · '+(material?.name||'Наполнение — требуется сопоставление с прайсом'),area,'м²',material?.priceKopecks==null||protection.price===null?null:material.priceKopecks/100*((area<0.3&&choice.smallAreaFactor!==false?2:1)+size.percent/100)+protection.price,[protection.note,size.note,area<0.3?(choice.smallAreaFactor!==false?'Материал ×2: площадь менее 0,3 м²':'Коэффициент малой площади отключён'):''].filter(Boolean).join(' · '));
    add(prefix+':cutting',item.name+' · Резка наполнения',perimeter,'м',rate(rules.cuttingCode));
    if(/зеркало|мателак.*сильвер/i.test(material?.name||''))add(prefix+':film',item.name+' · Защитная плёнка 80 мкм',area,'м²',rate(rules.filmCode));
-   const edging=edgeService(choice.edge,catalog.glass);if(edging.type!=='none')add(prefix+':edge',item.name+' · '+edging.name,perimeter,'м',edging.price,edging.price==null?'Ставка не найдена в прайсе; укажите конечную цену вручную':'По периметру наполнения');
+   const edging=edgeService(choice.edge??'blunted',catalog.glass);if(edging.type!=='none')add(prefix+':edge',item.name+' · '+edging.name,perimeter,'м',edging.price,edging.price==null?'Ставка не найдена в прайсе; укажите конечную цену вручную':'По периметру наполнения');
    if(p.bond)add(prefix+':bond',item.name+' · Вклейка',perimeter,'м',rules.bond);
   }
  }

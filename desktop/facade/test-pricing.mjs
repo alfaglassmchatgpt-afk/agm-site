@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import {purchase,planCuts,priceRows,totalRows} from './pricing.mjs';
 const settings={rate:80,date:'2026-11-26',fxExtra:.05};
+assert.equal(priceRows([{id:'rail',quantity:1.005,price:1}])[0].sum,1.01);
 assert.equal(purchase(100,settings,.1),7560);
 assert.throws(()=>purchase(100,{...settings,rate:0},.1));
 assert.throws(()=>purchase(100,settings,1.2));

@@ -1,5 +1,5 @@
 // Monetary inputs are private data. This module contains no supplier prices.
-export const money=n=>Math.round((n+Number.EPSILON)*100)/100;
+export const money=n=>Math.round((n+Math.abs(n)*Number.EPSILON)*100)/100;
 const positive=(n,label,zero=false)=>{if(!Number.isFinite(n)||n<(zero?0:Number.MIN_VALUE))throw Error('Проверьте '+label);return n;};
 export function purchase(usd,settings,discount){
  positive(usd,'цену USD',true);positive(settings.rate,'курс ЦБ');
