@@ -1,5 +1,7 @@
 # Резервные копии dev-ВМ
 
+2026-12-17 — Сетевая РФ. Для отката сохранены Versions/0.1.82-20261216 и .local/rf-names-1712/before.json (прежний release.json).
+
 2026-12-17 — Локальная РФ. Предыдущий project.js из bundle сохранён в .local/kf-names/before/rf-project.js вне Git.
 
 2026-12-17 — БС, КФ. До замены project.js сверена копия .local/kf-names/before/project.js вне Git.
