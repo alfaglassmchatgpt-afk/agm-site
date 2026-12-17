@@ -1,5 +1,7 @@
 # Резервные копии dev-ВМ
 
+2026-12-17 — Локальная РФ. Предыдущий project.js из bundle сохранён в .local/kf-names/before/rf-project.js вне Git.
+
 2026-12-17 — БС, КФ. До замены project.js сверена копия .local/kf-names/before/project.js вне Git.
 
 2026-12-17 — БС, фасады. До замены сверены .local/kf-defaults/before.php (agm-facade-pricing.php) и before-client.js (facade-client.js). Копии вне Git.
