@@ -1,5 +1,7 @@
 # Резервные копии dev-ВМ
 
+2026-12-17 — БС, фасады. До замены сверены .local/kf-defaults/before.php (agm-facade-pricing.php) и before-client.js (facade-client.js). Копии вне Git.
+
 2026-12-16 — Перед исправлением блока Cookie копия page-agm-processing-detail.php с БС сверена с 2c48801 и сохранена в .local/paint-card/before-cookie.php вне Git.
 
 2026-12-16 — Перед публикацией карточки покраски шаблон inc/agm-material-groups.php сохранён в .local/paint-card/before.php вне Git. Совпал с aac9eaa после нормализации переводов строк. Изображение agm-glass/paint-card.webp новое.
